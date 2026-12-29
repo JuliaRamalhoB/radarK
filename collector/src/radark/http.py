@@ -4,7 +4,7 @@ from typing import Any
 
 import httpx
 
-USER_AGENT = "RadarK/0.1 (+https://github.com/<owner>/radark)"
+USER_AGENT = "RadarK/0.1 (+https://github.com/JuliaRamalhoB/radarK)"
 BACKOFFS = (2, 6)
 MAX_RETRY_AFTER = 30
 

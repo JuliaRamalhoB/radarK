@@ -11,6 +11,8 @@ Um coletor em Python que corre de 6 em 6 horas e guarda tudo numa base de dados 
 - Arbeitnow
 - Remotive
 
+Cada vaga indica se é **remunerada, não remunerada ou desconhecida** (com o valor, quando o anúncio o diz). Hackathons mostram o prêmio.
+
 Só ficam vagas de estágio ou nível inicial. Hackathons ficam sempre. Vagas remotas do mundo todo e presenciais na Europa. O site (com o globo a girar, em preto, off-white e azul) vem na fase 2.
 
 ## Como rodar localmente (Windows)

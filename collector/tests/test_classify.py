@@ -90,3 +90,13 @@ def test_mixed_region_lists_count_as_europe():
     assert is_europe_or_worldwide("Paris, TX") is False
     assert is_europe_or_worldwide("USA") is False
     assert guess_country("USA, UK, Canada") == "GB"
+
+
+@pytest.mark.parametrize("loc,country,ok", [
+    ("Berlin, DE", "DE", True), ("Munich, DE", "DE", True), ("Remote, DE", "DE", True),
+    ("Lisbon, PT", "PT", True), ("Austin, TX", None, False), ("Berlin, NH", None, False),
+    ("Berlin, or remote", "DE", True),
+])
+def test_iso_codes_vs_us_states(loc, country, ok):
+    assert is_europe_or_worldwide(loc) is ok
+    assert guess_country(loc) == country

@@ -146,15 +146,24 @@ _PLACE_RE = re.compile(r"\b(" + _alt(_PLACES) + r")\b")
 _COUNTRY_RE = re.compile(r"\b(" + _alt(EUROPE_COUNTRIES) + r")\b")
 _STRONG_RE = re.compile(r"\b(?:worldwide|anywhere|global|europe|emea|eu|cet|cest)\b")
 _REMOTE_RE = re.compile(r"\b(?:remote|online)\b")
-_US_STATES = (
-    "al ak az ar ca co ct de fl ga hi id il in ia ks ky la me md ma mi mn ms mo mt ne nv nh nj nm ny "
-    "nc nd oh ok or pa ri sc sd tn tx ut vt va wa wv wi wy dc"
-).split()
+# US state codes only count when uppercase after a comma (", NY") and are not also a European ISO code
+_EU_ISO = set(
+    "al ad at ba be bg by ch cy cz de dk ee es fi fr gb ie is it li lt lu lv md me mk mt nl no pl pt "
+    "ro rs se si sk ua uk xk".split()
+)
+_US_STATES = [
+    c for c in (
+        "al ak az ar ca co ct de fl ga hi id il in ia ks ky la me md ma mi mn ms mo mt ne nv nh nj nm ny "
+        "nc nd oh ok or pa ri sc sd tn tx ut vt va wa wv wi wy dc"
+    ).split() if c not in _EU_ISO
+]
+_STATE_RE = re.compile(r",\s*(?:" + "|".join(c.upper() for c in _US_STATES) + r")\b")
+_ISO_RE = re.compile(r",\s*(" + "|".join(c.upper() for c in sorted(_EU_ISO)) + r")\b")
 # lookalikes that contain European country words ("england", "wales")
 _LOOKALIKE_RE = re.compile(r"\b(?:new england|new south wales|rhode island|long island)\b")
 _NON_EUROPE_RE = re.compile(
     r"\b(?:usa|us|united states|canada|australia|latam|latin america|brazil|india|apac|asia|"
-    r"americas|north america)\b|\bu\.s\b|,\s*(?:" + "|".join(_US_STATES) + r")\b"
+    r"americas|north america)\b|\bu\.s\b"
 )
 
 
@@ -163,13 +172,22 @@ def _split(location: str | None) -> tuple[str, bool]:
     loc = _norm(location)
     flagged = bool(_LOOKALIKE_RE.search(loc))
     loc = _LOOKALIKE_RE.sub(" ", loc)
-    return loc, flagged or bool(_NON_EUROPE_RE.search(loc))
+    return loc, flagged or bool(_NON_EUROPE_RE.search(loc)) or bool(_STATE_RE.search(location or ""))
+
+
+def _iso(location: str | None) -> str | None:
+    m = _ISO_RE.search(location or "")
+    if not m:
+        return None
+    code = m.group(1)
+    return "GB" if code == "UK" else code
 
 
 def guess_country(location: str | None) -> str | None:
     loc, non_eu = _split(location)
+    iso = _iso(location)
     m = (_COUNTRY_RE if non_eu else _PLACE_RE).search(loc)
-    return _PLACES[m.group(1)] if m else None
+    return _PLACES[m.group(1)] if m else iso
 
 
 def is_europe_or_worldwide(location: str | None) -> bool:
@@ -177,7 +195,7 @@ def is_europe_or_worldwide(location: str | None) -> bool:
         return True
     loc, non_eu = _split(location)
     # region words and European country names win, so lists like "USA, UK, Canada" count
-    if _STRONG_RE.search(loc) or _COUNTRY_RE.search(loc):
+    if _STRONG_RE.search(loc) or _COUNTRY_RE.search(loc) or _iso(location):
         return True
     if non_eu:
         return False

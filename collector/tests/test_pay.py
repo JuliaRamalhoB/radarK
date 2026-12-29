@@ -129,3 +129,22 @@ def test_unknown(text):
 
 def test_none_text_is_unknown():
     assert detect_pay(None) == (Pay.unknown, None)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Benefits: Sabbatical (unpaid) after 3 years",
+        "unpaid leave available",
+        "Unpaid vacation days are possible",
+        "Unbezahlter Urlaub moeglich, unbezahlt",
+    ],
+)
+def test_unpaid_leave_is_not_unpaid_job(text):
+    assert detect_pay(text) == (Pay.unknown, None)
+
+
+def test_equal_bound_range_collapses():
+    assert detect_pay("Pay Range €25.000—€25.000 EUR") == (Pay.paid, "€25.000")
+    assert detect_pay("Salary $25,000 - $25,000/year") == (Pay.paid, "$25,000/year")
+    assert detect_pay("Salary €25.000—€30.000") == (Pay.paid, "€25.000—€30.000")

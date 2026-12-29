@@ -19,6 +19,13 @@ _UNPAID = re.compile(
     r"|nao remunerad[oa]s?|sem remuneracao|non remunere\w*|no remunerad[oa]s?|sin remuneracion"
     r"|non retribuit[oa]|onbetaald\w*|volunteer position)\b"
 )
+_LEAVE_BEFORE = re.compile(
+    r"(?:sabbatical|leave|time off|vacation|holiday|urlaub|sonderurlaub|elternzeit|licenca|conge"
+    r"|overtime|breaks?)\W[^.\n]{0,40}$"
+)
+_LEAVE_AFTER = re.compile(
+    r"^\W{0,3}(?:leave|time off|vacation|holidays?|urlaub|elternzeit|licenca|conge|overtime|breaks?)\b"
+)
 _NEGATION = re.compile(r"\b(?:not|no|never)\s+(?:an?\s+)?$")
 
 _NOT_AN_OFFER = re.compile(
@@ -51,14 +58,20 @@ _NOT_PAY_CONTEXT = re.compile(
 )
 
 
+_EQUAL_RANGE = re.compile(rf"^({_AMT})\s*[-–—]\s*\1(.*)$", re.I)
+
+
 def _clip(s: str) -> str:
+    s = _EQUAL_RANGE.sub(r"\1\2", s.strip())
     return re.sub(r"\s+", " ", s).strip()[:MAX_DETAIL]
 
 
 def _unpaid(norm: str) -> bool:
     for m in _UNPAID.finditer(norm):
-        if not _NEGATION.search(norm[: m.start()]):
-            return True
+        before, after = norm[max(0, m.start() - 60) : m.start()], norm[m.end() :]
+        if _NEGATION.search(before) or _LEAVE_BEFORE.search(before) or _LEAVE_AFTER.match(after):
+            continue
+        return True
     return False
 
 

@@ -40,7 +40,7 @@ def plan_upsert(
     """
     seen = seen_at.isoformat()
     out = []
-    for o in items:
+    for o in dedupe(items):
         owner = hash_owner_by_hash.get(o.content_hash)
         if owner is not None and owner != o.id:
             continue  # same posting already stored under another id
@@ -68,6 +68,11 @@ def is_expired(row: dict, now: datetime) -> bool:
         and row.get("deadline") is not None
         and datetime.fromisoformat(row["deadline"]) < now
     )
+
+
+def _require_aware(value: datetime, name: str) -> None:
+    if value.tzinfo is None:
+        raise ValueError(f"{name} must be timezone-aware (got a naive datetime)")
 
 
 class Store(Protocol):
@@ -112,9 +117,11 @@ class JsonStore:
         return n
 
     def close_stale(self, sources: list[str], older_than: datetime) -> int:
+        _require_aware(older_than, "older_than")
         return self._close(lambda r: is_stale(r, sources, older_than))
 
     def close_expired(self, now: datetime) -> int:
+        _require_aware(now, "now")
         return self._close(lambda r: is_expired(r, now))
 
 
@@ -155,6 +162,7 @@ class SupabaseStore:
         return len(planned)
 
     def close_stale(self, sources: list[str], older_than: datetime) -> int:
+        _require_aware(older_than, "older_than")
         if not sources:
             return 0
         res = (
@@ -168,6 +176,7 @@ class SupabaseStore:
         return len(res.data)
 
     def close_expired(self, now: datetime) -> int:
+        _require_aware(now, "now")
         res = (
             self.client.table(TABLE)
             .update({"status": "closed"})

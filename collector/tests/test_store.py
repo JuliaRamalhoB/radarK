@@ -161,3 +161,29 @@ def test_supabase_close_stale_and_expired():
     assert s.close_stale(["arbeitnow"], T2) == 0  # already closed by expiry
     rows = client.tables["opportunities"]
     assert {r["status"] for r in rows.values()} == {"closed"}
+
+
+def test_json_upsert_same_id_twice_writes_one_row(tmp_path):
+    s = JsonStore(tmp_path / "s.json")
+    a = opp("1")
+    assert s.upsert([a, a], T1) == 1
+    assert len(s.rows()) == 1
+
+
+def test_supabase_upsert_same_id_twice_writes_one_row():
+    client = FakeClient()
+    s = SupabaseStore("u", "k", client=client)
+    a = opp("1")
+    assert s.upsert([a, a], T1) == 1
+    assert client.upsert_sizes == [1]
+
+
+def test_close_rejects_naive_datetime(tmp_path):
+    import pytest
+
+    naive = datetime(2026, 12, 2)
+    for s in (JsonStore(tmp_path / "s.json"), SupabaseStore("u", "k", client=FakeClient())):
+        with pytest.raises(ValueError, match="timezone-aware"):
+            s.close_stale(["x"], naive)
+        with pytest.raises(ValueError, match="timezone-aware"):
+            s.close_expired(naive)

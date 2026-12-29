@@ -201,3 +201,33 @@ def test_paid_still_detected_after_safer_rules():
 )
 def test_benefit_notes_and_agency_fees_are_unknown(text):
     assert detect_pay(text) == (Pay.unknown, None)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "No compensation for unsolicited CVs",
+        "no salary cap",
+        "Not paid by the hour, salary 3000 EUR/month",
+        "Keine Vergütung für Überstunden, Gehalt 3000 EUR/Monat",
+        "Sem remuneração extra, bolsa mensal",
+        "Not a paid role? Yes: Salary 50k EUR",
+    ],
+)
+def test_negated_pay_not_about_role_or_contradicted_is_unknown(text):
+    assert detect_pay(text) == (Pay.unknown, None)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "This is not a paid internship",
+        "Praktikum ohne Gehalt",
+        "Estágio não é remunerado",
+        "Nicht vergütet",
+        "Keine Vergütung.",
+        "We offer no salary",
+    ],
+)
+def test_negated_pay_about_role_is_unpaid(text):
+    assert detect_pay(text) == (Pay.unpaid, None)

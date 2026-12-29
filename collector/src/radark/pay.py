@@ -16,17 +16,22 @@ def _norm(s: str) -> str:
 
 _UNPAID = re.compile(
     r"\b(?:unpaid|non[\s-]paid|unbezahlt\w*|unvergu\w*|onbetaald\w*|volunteer position"
-    r"|nao[\s-]+(?:e\s+)?remunerad[oa]s?|sem remuneracao|non[\s-]remunere\w*|no[\s-]remunerad[oa]s?"
-    r"|sin remuneracion|non[\s-]retribuit[oa]|ohne (?:vergu\w*|gehalt\w*|bezahlung))\b"
+    r"|nao[\s-]+(?:e\s+)?remunerad[oa]s?|non[\s-]remunere\w*|no[\s-]remunerad[oa]s?"
+    r"|non[\s-]retribuit[oa])\b"
 )
 _PAY_WORD = (
     r"(?:paid|salary|stipend\w*|compensation|vergutet\w*|vergutung\w*|gehalt\w*|bezahlt\w*"
-    r"|remunerad[oa]s?|remunere\w*|remuneracao|retribuit[oa]|salario\w*|bolsa|gratificacion)"
+    r"|remunerad[oa]s?|remunere\w*|remuneracao|remuneracion|bezahlung|retribuit[oa]|salario\w*|bolsa|gratificacion)"
 )
 _NEGATED_PAY = re.compile(
     r"\b(?:not|isn't|isnt|no|nicht|kein\w*|ohne|sem|nao|non|senza|sin|geen)[\s-]+"
     rf"(?:(?:an?|eine?|e|is|ist)\s+)?{_PAY_WORD}\b"
 )
+_ROLE_WORD = re.compile(
+    r"\b(?:internship|intern|position|role|job|praktikum|stelle|estagio|vaga|stage|stagiaire"
+    r"|practicas|tirocinio)\b"
+)
+_CLAUSE_END = re.compile(r"^\s*(?:[.,;\n]|$)")
 _LEAVE_WORDS = (
     r"sabbatical|leave|time off|vacation|holidays?|urlaub|sonderurlaub|elternzeit|licenca|conge"
     r"|overtime|breaks?"
@@ -77,20 +82,41 @@ def _clip(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip()[:MAX_DETAIL]
 
 
-def _unpaid(norm: str) -> bool:
-    for pattern, check_negation in ((_UNPAID, True), (_NEGATED_PAY, False)):
-        for m in pattern.finditer(norm):
-            before, after = norm[max(0, m.start() - 60) : m.start()], norm[m.end() :]
-            if check_negation and _NEGATION.search(before):
-                continue
-            if m.group().lower() == "unpaid" and after.lstrip().startswith(")") and _LEAVE_ANNOTATION.search(
-                norm[max(0, m.start() - 120) : m.start()]
-            ):
-                continue  # "Sabbatical: up to 3 months away (unpaid)" is a benefit note
-            if _LEAVE_BEFORE.search(before) or _LEAVE_AFTER.match(after):
-                continue
-            return True
-    return False
+def _skip_as_leave(norm: str, m: re.Match) -> bool:
+    before, after = norm[max(0, m.start() - 60) : m.start()], norm[m.end() :]
+    if m.group().lower() == "unpaid" and after.lstrip().startswith(")") and _LEAVE_ANNOTATION.search(
+        norm[max(0, m.start() - 120) : m.start()]
+    ):
+        return True  # "Sabbatical: up to 3 months away (unpaid)" is a benefit note
+    return bool(_LEAVE_BEFORE.search(before) or _LEAVE_AFTER.match(after))
+
+
+def _about_role(norm: str, m: re.Match) -> bool:
+    if _CLAUSE_END.match(norm[m.end() :]):
+        return True
+    start = max(norm.rfind(c, 0, m.start()) for c in ".,;\n") + 1
+    ends = [i for i in (norm.find(c, m.end()) for c in ".,;\n") if i != -1]
+    clause = norm[start : min(ends) if ends else len(norm)]
+    return bool(_ROLE_WORD.search(clause))
+
+
+def _unpaid(norm: str) -> tuple[bool, bool, bool, list[tuple[int, int]]]:
+    """Return (explicit unpaid term, negated pay word about the role, any negated, negated spans)."""
+    spans: list[tuple[int, int]] = []
+    explicit = False
+    about_role = False
+    any_negated = False
+    for m in _UNPAID.finditer(norm):
+        if _NEGATION.search(norm[max(0, m.start() - 60) : m.start()]) or _skip_as_leave(norm, m):
+            continue
+        explicit = True
+    for m in _NEGATED_PAY.finditer(norm):
+        if _skip_as_leave(norm, m):
+            continue
+        any_negated = True
+        spans.append(m.span())
+        about_role = about_role or _about_role(norm, m)
+    return explicit, about_role, any_negated, spans
 
 
 def _amount(text: str) -> str | None:
@@ -111,11 +137,19 @@ def detect_pay(text: str | None, salary: str | None = None) -> tuple[Pay, str | 
     if salary and salary.strip():
         return Pay.paid, _clip(salary)
     norm = _NOT_AN_OFFER.sub(" ", _norm(text))
-    if _unpaid(norm):
+    explicit, about_role, any_negated, spans = _unpaid(norm)
+    if explicit:
         return Pay.unpaid, None
     amount = _amount(text)
+    strong = any(
+        not any(a < m.end() and m.start() < b for a, b in spans) for m in _STRONG_PAY.finditer(norm)
+    )
+    if any_negated and (amount or strong):
+        return Pay.unknown, None  # contradictory signals: do not guess
+    if about_role:
+        return Pay.unpaid, None
     if amount:
         return Pay.paid, amount
-    if _STRONG_PAY.search(norm):
+    if strong:
         return Pay.paid, None
     return Pay.unknown, None

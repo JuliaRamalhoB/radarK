@@ -102,10 +102,12 @@ def test_non_pay_amounts_ignored(text):
     "text",
     [
         "We offer a competitive stipend",
-        "Wir bieten eine faire Vergütung",
+        "Vergütung nach Vereinbarung, vergütet",
         "Estágio remunerado",
-        "Bolsa de estágio",
+        "Bolsa mensal de estágio",
         "A paid internship in Berlin",
+        "Competitive salary for interns",
+        "Monthly allowance provided",
         "Stage rémunéré",
     ],
 )
@@ -137,7 +139,7 @@ def test_none_text_is_unknown():
         "Benefits: Sabbatical (unpaid) after 3 years",
         "unpaid leave available",
         "Unpaid vacation days are possible",
-        "Unbezahlter Urlaub moeglich, unbezahlt",
+        "Unbezahlter Urlaub moeglich",
     ],
 )
 def test_unpaid_leave_is_not_unpaid_job(text):
@@ -148,3 +150,54 @@ def test_equal_bound_range_collapses():
     assert detect_pay("Pay Range €25.000—€25.000 EUR") == (Pay.paid, "€25.000")
     assert detect_pay("Salary $25,000 - $25,000/year") == (Pay.paid, "$25,000/year")
     assert detect_pay("Salary €25.000—€30.000") == (Pay.paid, "€25.000—€30.000")
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Estágio não-remunerado",
+        "Estágio não é remunerado",
+        "This is not a paid internship",
+        "Nicht vergütet",
+        "Keine Vergütung",
+        "Stage non-rémunéré",
+        "We offer no salary",
+        "Praktikum ohne Gehalt",
+        "30 days vacation, this is an unpaid internship",
+    ],
+)
+def test_negations_are_unpaid(text):
+    assert detect_pay(text) == (Pay.unpaid, None)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "We offer a €500 learning allowance",
+        "€2,000 relocation bonus",
+        "Salary: to be discussed",
+        "Workers compensation insurance",
+        "Wir bieten eine faire Vergütung",
+        "Bolsa de estágio",
+        "Competitive benefits and Gehalt",
+        "No paid vacation",
+    ],
+)
+def test_weak_signals_are_unknown(text):
+    assert detect_pay(text) == (Pay.unknown, None)
+
+
+def test_paid_still_detected_after_safer_rules():
+    assert detect_pay("Vergütung: 1.500 EUR/Monat")[0] == Pay.paid
+    assert detect_pay("We offer a competitive stipend") == (Pay.paid, None)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Sabbatical: after two years, enjoy up to three months away (unpaid) to rest",
+        "The company will not pay fees for unsolicited CVs",
+    ],
+)
+def test_benefit_notes_and_agency_fees_are_unknown(text):
+    assert detect_pay(text) == (Pay.unknown, None)

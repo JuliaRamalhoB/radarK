@@ -15,17 +15,25 @@ def _norm(s: str) -> str:
 
 
 _UNPAID = re.compile(
-    r"\b(?:unpaid|non-paid|not paid|unbezahlt\w*|unverguetet|unvergutet|ohne verg[uü]tung"
-    r"|nao remunerad[oa]s?|sem remuneracao|non remunere\w*|no remunerad[oa]s?|sin remuneracion"
-    r"|non retribuit[oa]|onbetaald\w*|volunteer position)\b"
+    r"\b(?:unpaid|non[\s-]paid|unbezahlt\w*|unvergu\w*|onbetaald\w*|volunteer position"
+    r"|nao[\s-]+(?:e\s+)?remunerad[oa]s?|sem remuneracao|non[\s-]remunere\w*|no[\s-]remunerad[oa]s?"
+    r"|sin remuneracion|non[\s-]retribuit[oa]|ohne (?:vergu\w*|gehalt\w*|bezahlung))\b"
 )
-_LEAVE_BEFORE = re.compile(
-    r"(?:sabbatical|leave|time off|vacation|holiday|urlaub|sonderurlaub|elternzeit|licenca|conge"
-    r"|overtime|breaks?)\W[^.\n]{0,40}$"
+_PAY_WORD = (
+    r"(?:paid|salary|stipend\w*|compensation|vergutet\w*|vergutung\w*|gehalt\w*|bezahlt\w*"
+    r"|remunerad[oa]s?|remunere\w*|remuneracao|retribuit[oa]|salario\w*|bolsa|gratificacion)"
 )
-_LEAVE_AFTER = re.compile(
-    r"^\W{0,3}(?:leave|time off|vacation|holidays?|urlaub|elternzeit|licenca|conge|overtime|breaks?)\b"
+_NEGATED_PAY = re.compile(
+    r"\b(?:not|isn't|isnt|no|nicht|kein\w*|ohne|sem|nao|non|senza|sin|geen)[\s-]+"
+    rf"(?:(?:an?|eine?|e|is|ist)\s+)?{_PAY_WORD}\b"
 )
+_LEAVE_WORDS = (
+    r"sabbatical|leave|time off|vacation|holidays?|urlaub|sonderurlaub|elternzeit|licenca|conge"
+    r"|overtime|breaks?"
+)
+_LEAVE_BEFORE = re.compile(rf"(?:{_LEAVE_WORDS})\b[^.,;\n]{{0,40}}$")
+_LEAVE_AFTER = re.compile(rf"^\W{{0,3}}(?:{_LEAVE_WORDS})\b")
+_LEAVE_ANNOTATION = re.compile(rf"(?:{_LEAVE_WORDS})\b[^.;\n]{{0,100}}\(\s*$")
 _NEGATION = re.compile(r"\b(?:not|no|never)\s+(?:an?\s+)?$")
 
 _NOT_AN_OFFER = re.compile(
@@ -33,12 +41,15 @@ _NOT_AN_OFFER = re.compile(
     r"|\bexpected salary\b|\bgehaltsvorstellung\w*|\bgehaltswunsch\w*"
     r"|\bpretensao salarial\b|\bpretensoes salariais\b"
 )
-_PAY_WORDS = re.compile(
-    r"\b(?:paid (?:internship|intern|position|role|traineeship|stage)s?|salary|salaries|stipend\w*"
-    r"|compensation|competitive pay|remuneracao|remunerad[oa]s?|bolsa|vergutung\w*|vergutet\w*"
-    r"|gehalt\w*|remunere\w*|remuneration|gratificacion|retribuit[oa]|salario\w*)\b"
+_STRONG_PAY = re.compile(
+    r"\b(?:paid (?:internship|intern|position|role|traineeship|stage)s?|stipend\w*"
+    r"|competitive (?:salary|pay|compensation)|monthly allowance|remunerad[oa]s?|vergutet\w*"
+    r"|vergutung nach|remunere\w*|retribuit[oa]|bolsa mensal|gratificacion)\b"
 )
-_NEAR_PAY = re.compile(r"pay|salary|stipend|compensation|gehalt|vergutung|remunera|bolsa|salario|wage")
+_NEAR_PAY = re.compile(
+    r"\bpay\b|\bpaid\b|salary|salaries|stipend|compensation|gehalt|vergutung|remunera|\bbolsa\b|salario"
+    r"|retribuzione|brutto|gross|\bwage|per (?:month|hour|year)|/ ?(?:month|hour|year|monat|jahr|stunde)"
+)
 
 _CUR_BEFORE = r"(?:€|£|\$|\b(?:EUR|USD|GBP|CHF)\b)"
 _CUR_AFTER = r"(?:€|£|\$|\b(?:EUR|USD|GBP|CHF|euros?)\b)"
@@ -67,40 +78,44 @@ def _clip(s: str) -> str:
 
 
 def _unpaid(norm: str) -> bool:
-    for m in _UNPAID.finditer(norm):
-        before, after = norm[max(0, m.start() - 60) : m.start()], norm[m.end() :]
-        if _NEGATION.search(before) or _LEAVE_BEFORE.search(before) or _LEAVE_AFTER.match(after):
-            continue
-        return True
+    for pattern, check_negation in ((_UNPAID, True), (_NEGATED_PAY, False)):
+        for m in pattern.finditer(norm):
+            before, after = norm[max(0, m.start() - 60) : m.start()], norm[m.end() :]
+            if check_negation and _NEGATION.search(before):
+                continue
+            if m.group().lower() == "unpaid" and after.lstrip().startswith(")") and _LEAVE_ANNOTATION.search(
+                norm[max(0, m.start() - 120) : m.start()]
+            ):
+                continue  # "Sabbatical: up to 3 months away (unpaid)" is a benefit note
+            if _LEAVE_BEFORE.search(before) or _LEAVE_AFTER.match(after):
+                continue
+            return True
     return False
 
 
 def _amount(text: str) -> str | None:
-    best: str | None = None
     for m in _AMOUNT.finditer(text):
         if _BIG_SUFFIX.match(text, m.end()):
             continue
         around = _norm(text[max(0, m.start() - 50) : m.end() + 30])
         if _NOT_PAY_CONTEXT.search(around):
             continue
-        snippet = _clip(m.group())
-        if _NEAR_PAY.search(_norm(text[max(0, m.start() - 40) : m.end() + 40])):
-            return snippet
-        best = best or snippet
-    return best
+        if _NEAR_PAY.search(_norm(text[max(0, m.start() - 60) : m.end() + 60])):
+            return _clip(m.group())
+    return None
 
 
 def detect_pay(text: str | None, salary: str | None = None) -> tuple[Pay, str | None]:
     text = text or ""
-    norm = _norm(text)
     # A structured salary field outranks free text ("Week 0: Unpaid" training in a paid job).
     if salary and salary.strip():
         return Pay.paid, _clip(salary)
+    norm = _NOT_AN_OFFER.sub(" ", _norm(text))
     if _unpaid(norm):
         return Pay.unpaid, None
     amount = _amount(text)
     if amount:
         return Pay.paid, amount
-    if _PAY_WORDS.search(_NOT_AN_OFFER.sub(" ", norm)):
+    if _STRONG_PAY.search(norm):
         return Pay.paid, None
     return Pay.unknown, None

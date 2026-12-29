@@ -87,12 +87,37 @@ def test_devpost_pagination_stops_at_total_count():
 
 
 @respx.mock
-def test_devpost_respects_max_pages():
+def test_devpost_respects_max_pages(caplog):
     payload = {"hackathons": [], "meta": {"total_count": 1000, "per_page": 9}}
     route = respx.get(URL).mock(return_value=httpx.Response(200, json=payload))
     with make_client() as client:
         DevpostSource().fetch(client)
-    assert route.call_count == DevpostSource.max_pages
+    assert DevpostSource.max_pages == 25
+    assert route.call_count == 25
+    assert any("max_pages" in r.message for r in caplog.records if r.levelname == "WARNING")
+
+
+@respx.mock
+def test_devpost_no_warning_when_fully_covered(caplog):
+    fetch()
+    assert not caplog.records
+
+
+@respx.mock
+@pytest.mark.parametrize("prize", ["$<span data-currency-value>0</span>", "0", "€0", ""])
+def test_devpost_zero_prize_is_none(prize):
+    items = fetch({"hackathons": [{**FIXTURE["hackathons"][0], "prize_amount": prize}], "meta": {"total_count": 1, "per_page": 9}})
+    assert items[0].prize is None
+
+
+@respx.mock
+def test_devpost_description_without_org_or_themes():
+    base = FIXTURE["hackathons"][0]
+    items = fetch({"hackathons": [{**base, "organization_name": None, "themes": []}], "meta": {"total_count": 1, "per_page": 9}})
+    assert items[0].description == f"{base['title']}."
+    items = fetch({"hackathons": [{**base, "organization_name": None}], "meta": {"total_count": 1, "per_page": 9}})
+    assert "None" not in items[0].description and "—" not in items[0].description
+    assert "Temas:" in items[0].description
 
 
 @respx.mock

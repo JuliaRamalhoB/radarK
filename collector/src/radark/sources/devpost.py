@@ -1,3 +1,4 @@
+import logging
 import re
 import time
 from datetime import UTC, datetime
@@ -10,6 +11,7 @@ from radark.models import Kind, Level, Mode, Opportunity
 from radark.text import html_to_text
 
 API_URL = "https://devpost.com/api/hackathons"
+logger = logging.getLogger(__name__)
 
 _MON = r"([A-Za-z]{3,9})\.?"
 _FULL = re.compile(rf"^{_MON}\s+(\d{{1,2}}),\s*(\d{{4}})\s*[-–]\s*{_MON}\s+(\d{{1,2}}),\s*(\d{{4}})$")
@@ -46,7 +48,7 @@ def parse_devpost_dates(s: str | None) -> tuple[datetime | None, datetime | None
 
 class DevpostSource:
     name = "devpost"
-    max_pages: int = 10
+    max_pages: int = 25
 
     def fetch(self, client: httpx.Client) -> list[Opportunity]:
         out: list[Opportunity] = []
@@ -64,8 +66,14 @@ class DevpostSource:
                     out.append(opp)
             meta = payload.get("meta") or {}
             per_page = meta.get("per_page") or 0
-            if not per_page or page * per_page >= (meta.get("total_count") or 0):
+            total = meta.get("total_count") or 0
+            if not per_page or page * per_page >= total:
                 break
+            if page == self.max_pages:
+                logger.warning(
+                    "devpost: stopped at max_pages=%d (%d of %d hackathons covered)",
+                    self.max_pages, page * per_page, total,
+                )
         return out
 
     def _map(self, raw: dict) -> Opportunity | None:
@@ -80,13 +88,18 @@ class DevpostSource:
         tags = [t["name"] for t in raw.get("themes") or []]
         starts_at, ends_at = parse_devpost_dates(raw.get("submission_period_dates"))
         prize = html_to_text(raw["prize_amount"]) if raw.get("prize_amount") else None
+        if prize and not re.search(r"[1-9]", prize):
+            prize = None
+        description = f"{title} — {org}." if org else f"{title}."
+        if tags:
+            description += f" Temas: {', '.join(tags)}."
         return Opportunity.build(
             source=self.name,
             source_id=str(raw["id"]),
             kind=Kind.hackathon,
             title=title,
             organization=org,
-            description=f"{title} — {org}. Temas: {', '.join(tags)}.",
+            description=description,
             url=raw["url"],
             location=location,
             country=guess_country(location),

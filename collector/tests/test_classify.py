@@ -82,3 +82,11 @@ def test_paris_france_and_remote():
     assert guess_country("Rhode Island, USA") is None
     for loc in ("Remote", "Online", "Remote - Worldwide"):
         assert is_europe_or_worldwide(loc) is True
+
+
+def test_mixed_region_lists_count_as_europe():
+    assert is_europe_or_worldwide("USA, UK, Canada") is True
+    assert is_europe_or_worldwide("Europe or USA") is True
+    assert is_europe_or_worldwide("Paris, TX") is False
+    assert is_europe_or_worldwide("USA") is False
+    assert guess_country("USA, UK, Canada") == "GB"

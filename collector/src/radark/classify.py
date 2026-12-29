@@ -100,7 +100,7 @@ EUROPE_COUNTRIES: dict[str, str] = _countries({
     "MT": ["Malta"],
     "MD": ["Moldova"],
     "ME": ["Montenegro", "Crna Gora"],
-    "NL": ["Netherlands", "The Netherlands", "Nederland", "Holland"],
+    "NL": ["Netherlands", "The Netherlands", "Nederland"],
     "MK": ["North Macedonia", "Macedonia"],
     "NO": ["Norway", "Norge"],
     "PL": ["Poland", "Polska"],
@@ -118,7 +118,7 @@ EUROPE_COUNTRIES: dict[str, str] = _countries({
 _CITIES: dict[str, str] = _countries({
     "DE": ["Berlin", "Munchen", "Munich", "Muenchen", "Hamburg"],
     "FR": ["Paris", "Lyon"],
-    "NL": ["Amsterdam", "Rotterdam"],
+    "NL": ["Amsterdam", "Rotterdam", "Holland"],
     "PT": ["Lisboa", "Lisbon", "Porto"],
     "ES": ["Madrid", "Barcelona"],
     "IT": ["Milano", "Milan", "Roma", "Rome"],
@@ -136,31 +136,49 @@ _CITIES: dict[str, str] = _countries({
 })
 
 _PLACES = {**_CITIES, **EUROPE_COUNTRIES}
-_PLACE_RE = re.compile(r"\b(" + "|".join(re.escape(k) for k in sorted(_PLACES, key=len, reverse=True)) + r")\b")
-_WORLDWIDE_RE = re.compile(r"\b(?:worldwide|anywhere|global|europe|emea|eu|cet|cest|remote|online)\b")
+
+
+def _alt(keys) -> str:
+    return "|".join(re.escape(k) for k in sorted(keys, key=len, reverse=True))
+
+
+_PLACE_RE = re.compile(r"\b(" + _alt(_PLACES) + r")\b")
+_COUNTRY_RE = re.compile(r"\b(" + _alt(EUROPE_COUNTRIES) + r")\b")
+_STRONG_RE = re.compile(r"\b(?:worldwide|anywhere|global|europe|emea|eu|cet|cest)\b")
+_REMOTE_RE = re.compile(r"\b(?:remote|online)\b")
 _US_STATES = (
     "al ak az ar ca co ct de fl ga hi id il in ia ks ky la me md ma mi mn ms mo mt ne nv nh nj nm ny "
     "nc nd oh ok or pa ri sc sd tn tx ut vt va wa wv wi wy dc"
 ).split()
+# lookalikes that contain European country words ("england", "wales")
+_LOOKALIKE_RE = re.compile(r"\b(?:new england|new south wales|rhode island|long island)\b")
 _NON_EUROPE_RE = re.compile(
     r"\b(?:usa|us|united states|canada|australia|latam|latin america|brazil|india|apac|asia|"
-    r"americas|north america|new england|new south wales|rhode island|long island)\b"
-    r"|\bu\.s\b|,\s*(?:" + "|".join(_US_STATES) + r")\b"
+    r"americas|north america)\b|\bu\.s\b|,\s*(?:" + "|".join(_US_STATES) + r")\b"
 )
 
 
-def guess_country(location: str | None) -> str | None:
+def _split(location: str | None) -> tuple[str, bool]:
+    """Normalized location without lookalikes, and whether a non-European marker is present."""
     loc = _norm(location)
-    if _NON_EUROPE_RE.search(loc):
-        return None
-    m = _PLACE_RE.search(loc)
+    flagged = bool(_LOOKALIKE_RE.search(loc))
+    loc = _LOOKALIKE_RE.sub(" ", loc)
+    return loc, flagged or bool(_NON_EUROPE_RE.search(loc))
+
+
+def guess_country(location: str | None) -> str | None:
+    loc, non_eu = _split(location)
+    m = (_COUNTRY_RE if non_eu else _PLACE_RE).search(loc)
     return _PLACES[m.group(1)] if m else None
 
 
 def is_europe_or_worldwide(location: str | None) -> bool:
-    loc = _norm(location)
-    if not loc.strip():
+    if not _norm(location).strip():
         return True
-    if _NON_EUROPE_RE.search(loc):
+    loc, non_eu = _split(location)
+    # region words and European country names win, so lists like "USA, UK, Canada" count
+    if _STRONG_RE.search(loc) or _COUNTRY_RE.search(loc):
+        return True
+    if non_eu:
         return False
-    return bool(_WORLDWIDE_RE.search(loc) or _PLACE_RE.search(loc))
+    return bool(_REMOTE_RE.search(loc) or _PLACE_RE.search(loc))

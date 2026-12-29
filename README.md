@@ -41,7 +41,7 @@ Para gravar no Supabase a partir do seu computador, copie `collector/.env.exampl
 
 1. Crie uma conta em https://supabase.com e um projeto novo (plano Free). Em região, escolha **EU (Frankfurt)**.
 2. No menu, abra **SQL Editor** e clique em **New query**.
-3. Abra o ficheiro `supabase/migrations/20261229000000_opportunities.sql`, copie todo o conteúdo, cole no editor e clique em **Run**.
+3. Para cada ficheiro da pasta `supabase/migrations/`, por ordem (`20261229000000_opportunities.sql`, depois `20261229000100_pay.sql`, depois `20261229000200_grants.sql`), copie todo o conteúdo, cole no editor e clique em **Run**.
 4. Copie dois valores:
    - o **Project URL** (em **Project Settings → Data API**, ou no botão **Connect** no topo);
    - uma chave secreta, em **Project Settings → API Keys**. Nos painéis novos, use a **secret key** (começa por `sb_secret_…`; se não existir, clique em criar uma). A chave antiga **service_role** continua a funcionar e fica no separador **Legacy API keys**. Qualquer uma das duas serve como `SUPABASE_SERVICE_ROLE_KEY`.

@@ -5,3 +5,4 @@ collector/out/
 .pytest_cache/
 .superpowers/
 *.egg-info/
+supabase/.temp/

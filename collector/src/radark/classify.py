@@ -10,12 +10,17 @@ def _norm(s: str | None) -> str:
 
 
 # startup jargon: "early-stage", "late stage", "multi-stage" is not an internship
-_STAGE_JARGON = re.compile(r"\b(?:early|late|multi)[- ]stage\b")
+_STAGE_JARGON = re.compile(r"\b(?:early|late|multi|pre[- ]?clinical|clinical|growth|seed)[- ]stage\b")
 
 _INTERN = re.compile(
     r"\b(?:interns?|internship|trainee|traineeship|working student|werkstudent(?:in)?|"
     r"praktikum|praktikant(?:in)?|stage|stagiaire|stagiair|estagio|estagiari[oa]|"
     r"practicas|becari[oa]|tirocinio|placement|summer student)\b"
+)
+_INTERN_TEXT = re.compile(  # description scan: ambiguous terms (stage, placement) excluded
+    r"\b(?:interns?|internship|trainee|traineeship|working student|werkstudent(?:in)?|"
+    r"praktikum|praktikant(?:in)?|stagiaire|stagiair|estagio|estagiari[oa]|"
+    r"practicas|becari[oa]|tirocinio|summer student)\b"
 )
 _SENIOR = re.compile(
     r"\b(?:senior|sr|lead|principal|staff|head of|director|manager|vp|chief|architect)\b"
@@ -33,11 +38,13 @@ def _has_intern(s: str) -> bool:
 
 def classify_level(title: str, text: str = "", job_types: list[str] | None = None) -> Level:
     types = _norm(" | ".join(job_types or []))
-    if _has_intern(title) or _JOB_TYPE_INTERN.search(types) or _has_intern(text[:500]):
+    if _has_intern(title) or _JOB_TYPE_INTERN.search(types):
         return Level.internship
     t = _norm(title)
     if _SENIOR.search(t):
         return Level.senior
+    if _INTERN_TEXT.search(_norm(text[:500])):
+        return Level.internship
     if _ENTRY.search(t) or _ENTRY.search(types):
         return Level.entry
     return Level.unknown
@@ -82,8 +89,8 @@ EUROPE_COUNTRIES: dict[str, str] = _countries({
     "DE": ["Germany", "Deutschland"],
     "GR": ["Greece", "Hellas"],
     "HU": ["Hungary", "Magyarorszag"],
-    "IS": ["Iceland", "Island"],
-    "IE": ["Ireland", "Eire"],
+    "IS": ["Iceland"],
+    "IE": ["Ireland"],
     "IT": ["Italy", "Italia"],
     "XK": ["Kosovo"],
     "LV": ["Latvia", "Latvija"],
@@ -130,11 +137,23 @@ _CITIES: dict[str, str] = _countries({
 
 _PLACES = {**_CITIES, **EUROPE_COUNTRIES}
 _PLACE_RE = re.compile(r"\b(" + "|".join(re.escape(k) for k in sorted(_PLACES, key=len, reverse=True)) + r")\b")
-_WORLDWIDE_RE = re.compile(r"\b(?:worldwide|anywhere|global|europe|emea|eu|cet|cest)\b")
+_WORLDWIDE_RE = re.compile(r"\b(?:worldwide|anywhere|global|europe|emea|eu|cet|cest|remote|online)\b")
+_US_STATES = (
+    "al ak az ar ca co ct de fl ga hi id il in ia ks ky la me md ma mi mn ms mo mt ne nv nh nj nm ny "
+    "nc nd oh ok or pa ri sc sd tn tx ut vt va wa wv wi wy dc"
+).split()
+_NON_EUROPE_RE = re.compile(
+    r"\b(?:usa|us|united states|canada|australia|latam|latin america|brazil|india|apac|asia|"
+    r"americas|north america|new england|new south wales|rhode island|long island)\b"
+    r"|\bu\.s\b|,\s*(?:" + "|".join(_US_STATES) + r")\b"
+)
 
 
 def guess_country(location: str | None) -> str | None:
-    m = _PLACE_RE.search(_norm(location))
+    loc = _norm(location)
+    if _NON_EUROPE_RE.search(loc):
+        return None
+    m = _PLACE_RE.search(loc)
     return _PLACES[m.group(1)] if m else None
 
 
@@ -142,4 +161,6 @@ def is_europe_or_worldwide(location: str | None) -> bool:
     loc = _norm(location)
     if not loc.strip():
         return True
+    if _NON_EUROPE_RE.search(loc):
+        return False
     return bool(_WORLDWIDE_RE.search(loc) or _PLACE_RE.search(loc))

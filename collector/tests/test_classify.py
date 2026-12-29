@@ -59,3 +59,26 @@ def test_guess_country():
     assert guess_country("Lisboa, Portugal") == "PT"
     assert guess_country("München") == "DE"
     assert guess_country("Online") is None
+
+
+def test_text_scan_does_not_override_senior_or_use_ambiguous_terms():
+    assert classify_level("Senior Engineer", "We are a Series B company at this stage of growth with a placement team") == Level.senior
+    assert classify_level("Senior Engineer", "Join our summer internship programme") == Level.senior
+    assert classify_level("Data Analyst", "Join our summer internship programme") == Level.internship
+    assert classify_level("Data Analyst", "at this stage with a placement team") == Level.unknown
+    assert classify_level("Clinical-Stage Biotech Scientist") != Level.internship
+
+
+@pytest.mark.parametrize("loc", ["Rhode Island", "Long Island, NY", "Holland, MI", "New England, USA",
+                                 "New South Wales", "Paris, TX", "Berlin, NH", "Remote, USA"])
+def test_non_european_lookalikes(loc):
+    assert is_europe_or_worldwide(loc) is False
+    assert guess_country(loc) is None
+
+
+def test_paris_france_and_remote():
+    assert is_europe_or_worldwide("Paris, France") is True
+    assert guess_country("Paris, France") == "FR"
+    assert guess_country("Rhode Island, USA") is None
+    for loc in ("Remote", "Online", "Remote - Worldwide"):
+        assert is_europe_or_worldwide(loc) is True

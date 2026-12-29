@@ -7,7 +7,7 @@ import respx
 
 from radark import http
 from radark.http import make_client
-from radark.models import Kind, Mode
+from radark.models import Kind, Mode, Pay
 from radark.sources.devpost import DevpostSource, parse_devpost_dates
 
 URL = "https://devpost.com/api/hackathons"
@@ -50,6 +50,7 @@ def test_devpost_maps_online_hackathon():
     assert h.kind == Kind.hackathon
     assert h.mode == Mode.remote
     assert h.prize == "$10,000"
+    assert (h.pay, h.pay_detail) == (Pay.unknown, None)
     assert h.deadline == h.ends_at
     assert h.source_id == "32026"
     assert h.starts_at.month == 11

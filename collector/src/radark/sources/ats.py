@@ -11,6 +11,7 @@ import httpx
 from radark.classify import classify_level, detect_mode, guess_country, is_europe_or_worldwide
 from radark.http import SourceError, get_json
 from radark.models import Kind, Level, Opportunity
+from radark.pay import detect_pay
 from radark.text import html_to_text
 
 log = logging.getLogger(__name__)
@@ -110,6 +111,7 @@ class GreenhouseSource(_BoardSource):
         mode = detect_mode(None, location)
         if not _wanted(level, location):
             return None
+        pay, pay_detail = detect_pay(description)
         return Opportunity.build(
             source=self.name,
             source_id=f"{company.token}:{raw['id']}",
@@ -125,6 +127,8 @@ class GreenhouseSource(_BoardSource):
             tags=company.areas + [d["name"] for d in raw.get("departments") or [] if d.get("name")],
             posted_at=_parse_iso(raw.get("first_published")),
             deadline=_parse_iso(raw.get("application_deadline")),
+            pay=pay,
+            pay_detail=pay_detail,
         )
 
 
@@ -149,6 +153,7 @@ class LeverSource(_BoardSource):
         mode = detect_mode(None, location, raw.get("workplaceType"))
         if not _wanted(level, location):
             return None
+        pay, pay_detail = detect_pay(description)
         created = raw.get("createdAt")
         team = cats.get("team")
         return Opportunity.build(
@@ -165,4 +170,6 @@ class LeverSource(_BoardSource):
             level=level,
             tags=company.areas + ([team] if team else []),
             posted_at=datetime.fromtimestamp(created / 1000, UTC) if created else None,
+            pay=pay,
+            pay_detail=pay_detail,
         )

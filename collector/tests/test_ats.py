@@ -7,7 +7,7 @@ import respx
 
 from radark import http
 from radark.http import SourceError, make_client
-from radark.models import Level, Mode
+from radark.models import Level, Mode, Pay
 from radark.sources.ats import (
     GREENHOUSE_URL,
     LEVER_URL,
@@ -164,3 +164,30 @@ def test_lever_remote_with_non_european_country_code_is_kept():
         lev = LeverSource([Company("B", "lever", "b", [])]).fetch(client)
     assert [i.source_id for i in lev] == ["b:1"]
     assert lev[0].mode == Mode.remote
+
+
+@respx.mock
+def test_greenhouse_sets_pay_from_description():
+    raw = next(j for j in GH["jobs"] if j["title"].startswith("Junior Backend"))
+    payload = {"jobs": [{**raw, "content": "&lt;p&gt;Paid internship: you get &euro;1,200 per month&lt;/p&gt;"}]}
+    respx.get(GREENHOUSE_URL.format(token="gitlab")).mock(return_value=httpx.Response(200, json=payload))
+    with make_client() as client:
+        items = GreenhouseSource([Company("GitLab", "greenhouse", "gitlab", [])]).fetch(client)
+    assert items[0].pay == Pay.paid
+    assert "1,200" in items[0].pay_detail
+
+
+@respx.mock
+def test_lever_sets_pay_from_description_and_additional():
+    london = next(j for j in LV if j["text"] == "Software Engineer, New Grad")
+    postings = [
+        {**london, "id": "a", "descriptionPlain": "Great role", "additionalPlain": "Salary: $10,500/month. Benefits."},
+        {**london, "id": "b", "descriptionPlain": "Great role", "additionalPlain": ""},
+    ]
+    respx.get(LEVER_URL.format(token="palantir")).mock(return_value=httpx.Response(200, json=postings))
+    with make_client() as client:
+        items = LeverSource([Company("Palantir", "lever", "palantir", [])]).fetch(client)
+    by_id = {i.source_id: i for i in items}
+    assert by_id["palantir:a"].pay == Pay.paid
+    assert "$10,500/month" in by_id["palantir:a"].pay_detail
+    assert (by_id["palantir:b"].pay, by_id["palantir:b"].pay_detail) == (Pay.unknown, None)

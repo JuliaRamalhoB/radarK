@@ -6,6 +6,7 @@ import httpx
 from radark.classify import classify_level, detect_mode, guess_country
 from radark.http import get_json
 from radark.models import Kind, Level, Opportunity
+from radark.pay import detect_pay
 from radark.text import html_to_text
 
 API_URL = "https://www.arbeitnow.com/api/job-board-api"
@@ -43,6 +44,7 @@ class ArbeitnowSource:
         level = classify_level(raw["title"], description, job_types)
         if level not in (Level.internship, Level.entry):
             return None
+        pay, pay_detail = detect_pay(description)
         created = raw.get("created_at")
         return Opportunity.build(
             source=self.name,
@@ -58,5 +60,7 @@ class ArbeitnowSource:
             level=level,
             tags=(raw.get("tags") or []) + job_types,
             posted_at=datetime.fromtimestamp(created, UTC) if created else None,
+            pay=pay,
+            pay_detail=pay_detail,
             attribution="via Arbeitnow",
         )

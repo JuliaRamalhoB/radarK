@@ -7,7 +7,7 @@ import respx
 
 from radark import http
 from radark.http import SourceError, get_json, make_client
-from radark.models import Level
+from radark.models import Level, Pay
 from radark.sources.arbeitnow import ArbeitnowSource
 
 URL = "https://www.arbeitnow.com/api/job-board-api"
@@ -121,3 +121,14 @@ def test_get_json_negative_retry_after_does_not_crash(monkeypatch):
     with make_client() as client:
         assert get_json(client, URL) == {"ok": 1}
     assert slept == [0.0]
+
+
+@respx.mock
+def test_arbeitnow_sets_pay_from_description():
+    respx.get(URL).mock(return_value=httpx.Response(200, json=FIXTURE))
+    with make_client() as client:
+        items = ArbeitnowSource().fetch(client)
+    unpaid = next(i for i in items if i.title.startswith("Unpaid Internship"))
+    assert unpaid.pay == Pay.unpaid
+    assert unpaid.pay_detail is None
+    assert all(isinstance(i.pay, Pay) for i in items)

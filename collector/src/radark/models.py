@@ -31,6 +31,12 @@ class Level(StrEnum):
     unknown = "unknown"
 
 
+class Pay(StrEnum):
+    paid = "paid"
+    unpaid = "unpaid"
+    unknown = "unknown"
+
+
 class Opportunity(BaseModel):
     id: str
     source: str
@@ -51,6 +57,8 @@ class Opportunity(BaseModel):
     ends_at: datetime | None = None
     prize: str | None = None
     salary: str | None = None
+    pay: Pay = Pay.unknown
+    pay_detail: str | None = None
     attribution: str | None = None
     content_hash: str
 

@@ -5,6 +5,7 @@ import httpx
 from radark.classify import classify_level, guess_country, is_europe_or_worldwide
 from radark.http import get_json
 from radark.models import Kind, Level, Mode, Opportunity
+from radark.pay import detect_pay
 from radark.text import html_to_text
 
 API_URL = "https://remotive.com/api/remote-jobs"
@@ -34,6 +35,8 @@ class RemotiveSource:
         level = classify_level(raw["title"], description, [job_type] if job_type else [])
         if level not in (Level.internship, Level.entry):
             return None
+        salary = raw.get("salary") or None
+        pay, pay_detail = detect_pay(description, salary)
         published = raw.get("publication_date")
         posted_at = datetime.fromisoformat(published).replace(tzinfo=UTC) if published else None
         return Opportunity.build(
@@ -49,7 +52,9 @@ class RemotiveSource:
             mode=Mode.remote,
             level=level,
             tags=([raw["category"]] if raw.get("category") else []) + (raw.get("tags") or []),
-            salary=raw.get("salary") or None,
+            salary=salary,
+            pay=pay,
+            pay_detail=pay_detail,
             posted_at=posted_at,
             attribution="via Remotive",
         )

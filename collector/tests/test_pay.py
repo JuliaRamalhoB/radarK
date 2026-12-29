@@ -1,0 +1,131 @@
+import pytest
+
+from radark.models import Pay
+from radark.pay import detect_pay
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "This is an unpaid internship",
+        "Pflichtpraktikum, unvergütet",
+        "Estágio não remunerado",
+        "Estagio nao remunerado",
+        "Praktikum ohne Vergütung",
+        "Stage non rémunéré",
+        "Prácticas sin remuneración",
+        "Tirocinio non retribuito",
+        "Stage onbetaald",
+        "This is a volunteer position",
+        "The role is not paid",
+        "Unbezahltes Praktikum, unbezahlt",
+    ],
+)
+def test_unpaid(text):
+    assert detect_pay(text) == (Pay.unpaid, None)
+
+
+def test_negated_unpaid_is_paid():
+    pay, detail = detect_pay("This is not an unpaid internship; you get €1,200 per month")
+    assert pay == Pay.paid
+    assert "€1,200 per month" in detail
+
+
+def test_no_unpaid_without_amount_is_paid_hint():
+    assert detect_pay("There is no unpaid work here, we pay a stipend") == (Pay.paid, None)
+
+
+def test_salary_argument():
+    assert detect_pay("...", salary="$75k - $95k") == (Pay.paid, "$75k - $95k")
+
+
+def test_salary_argument_outranks_unpaid_text():
+    assert detect_pay("Week 0: Unpaid training", salary="$25k - $35k") == (Pay.paid, "$25k - $35k")
+
+
+def test_salary_argument_trimmed_to_80():
+    pay, detail = detect_pay("", salary="  " + "x" * 120 + "  ")
+    assert pay == Pay.paid
+    assert detail == "x" * 80
+
+
+def test_blank_salary_argument_ignored():
+    assert detect_pay("Join our team", salary="   ") == (Pay.unknown, None)
+
+
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        ("Vergütung: 1.500 EUR/Monat", "1.500 EUR"),
+        ("The pay range for this role is €40,000 - €50,000 per year", "€40,000 - €50,000"),
+        ("Pay: 1.200 € pro Monat", "1.200 €"),
+        ("Salary EUR 1200", "EUR 1200"),
+        ("We pay £25,000", "£25,000"),
+        ("Compensation of $75k", "$75k"),
+        ("Gehalt: CHF 4'000", "CHF 4'000"),
+        ("Pay is $20–25/hour", "$20–25/hour"),
+        ("The estimated salary is $10,500/month. Total compensation may vary.", "$10,500/month"),
+    ],
+)
+def test_amounts(text, expected):
+    pay, detail = detect_pay(text)
+    assert pay == Pay.paid
+    assert expected in detail
+    assert len(detail) <= 80
+
+
+def test_detail_is_capped():
+    pay, detail = detect_pay("Salary " + "€1,000 - €2,000 " * 1 + "per month")
+    assert pay == Pay.paid and len(detail) <= 80
+
+
+def test_prefers_amount_near_pay_words():
+    text = "Our office is 5000 € away from the station and the parking is very convenient for everyone. The monthly salary is €1,800 per month."
+    pay, detail = detect_pay(text)
+    assert pay == Pay.paid
+    assert "€1,800" in detail
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Win $10,000 in prizes at the hackathon",
+        "The company raised €2 million in funding",
+        "We raised $50M in Series B funding",
+    ],
+)
+def test_non_pay_amounts_ignored(text):
+    assert detect_pay(text) == (Pay.unknown, None)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "We offer a competitive stipend",
+        "Wir bieten eine faire Vergütung",
+        "Estágio remunerado",
+        "Bolsa de estágio",
+        "A paid internship in Berlin",
+        "Stage rémunéré",
+    ],
+)
+def test_pay_words_without_amount(text):
+    assert detect_pay(text) == (Pay.paid, None)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Please include your salary expectations",
+        "Bitte Gehaltsvorstellung angeben",
+        "Indique a sua pretensão salarial",
+        "Join our team in Berlin",
+        "",
+    ],
+)
+def test_unknown(text):
+    assert detect_pay(text) == (Pay.unknown, None)
+
+
+def test_none_text_is_unknown():
+    assert detect_pay(None) == (Pay.unknown, None)

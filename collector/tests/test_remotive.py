@@ -5,7 +5,7 @@ import httpx
 import respx
 
 from radark.http import make_client
-from radark.models import Level, Mode
+from radark.models import Level, Mode, Pay
 from radark.sources.remotive import RemotiveSource
 
 URL = "https://remotive.com/api/remote-jobs"
@@ -65,3 +65,18 @@ def test_remotive_skips_non_dict_items():
     good = next(x for x in FIXTURE["jobs"] if x["title"] == "Software Engineering Intern")
     items = fetch({"jobs": ["oops", 42, None, good]})
     assert [i.title for i in items] == ["Software Engineering Intern"]
+
+
+@respx.mock
+def test_remotive_pay_from_salary_field():
+    items = fetch()
+    assert all(i.pay == Pay.paid for i in items if i.salary)
+    with_salary = next(i for i in items if i.salary)
+    assert with_salary.pay_detail == with_salary.salary
+
+
+@respx.mock
+def test_remotive_pay_unknown_without_signal():
+    good = next(x for x in FIXTURE["jobs"] if x["title"] == "Software Engineering Intern")
+    items = fetch({"jobs": [{**good, "salary": "", "description": "<p>Join our team</p>"}]})
+    assert (items[0].pay, items[0].pay_detail) == (Pay.unknown, None)

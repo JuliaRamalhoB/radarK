@@ -1,0 +1,145 @@
+import re
+import unicodedata
+
+from radark.models import Level, Mode
+
+
+def _norm(s: str | None) -> str:
+    s = unicodedata.normalize("NFKD", s or "")
+    return "".join(c for c in s if not unicodedata.combining(c)).lower()
+
+
+# startup jargon: "early-stage", "late stage", "multi-stage" is not an internship
+_STAGE_JARGON = re.compile(r"\b(?:early|late|multi)[- ]stage\b")
+
+_INTERN = re.compile(
+    r"\b(?:interns?|internship|trainee|traineeship|working student|werkstudent(?:in)?|"
+    r"praktikum|praktikant(?:in)?|stage|stagiaire|stagiair|estagio|estagiari[oa]|"
+    r"practicas|becari[oa]|tirocinio|placement|summer student)\b"
+)
+_SENIOR = re.compile(
+    r"\b(?:senior|sr|lead|principal|staff|head of|director|manager|vp|chief|architect)\b"
+)
+_ENTRY = re.compile(
+    r"\b(?:junior|jr|graduate|entry[- ]level|new grad|associate|apprentice|ausbildung|"
+    r"einsteiger|absolvent)\b"
+)
+_JOB_TYPE_INTERN = re.compile(r"\b(?:internship|working student)\b")
+
+
+def _has_intern(s: str) -> bool:
+    return bool(_INTERN.search(_STAGE_JARGON.sub(" ", _norm(s))))
+
+
+def classify_level(title: str, text: str = "", job_types: list[str] | None = None) -> Level:
+    types = _norm(" | ".join(job_types or []))
+    if _has_intern(title) or _JOB_TYPE_INTERN.search(types) or _has_intern(text[:500]):
+        return Level.internship
+    t = _norm(title)
+    if _SENIOR.search(t):
+        return Level.senior
+    if _ENTRY.search(t) or _ENTRY.search(types):
+        return Level.entry
+    return Level.unknown
+
+
+_WORKPLACE = {"remote": Mode.remote, "hybrid": Mode.hybrid, "onsite": Mode.onsite, "on-site": Mode.onsite}
+_REMOTE_LOC = re.compile(r"\b(?:remote|anywhere|worldwide|online)\b")
+
+
+def detect_mode(remote_flag: bool | None, location: str | None, workplace_type: str | None = None) -> Mode:
+    wt = _norm(workplace_type).strip()
+    if wt in _WORKPLACE:
+        return _WORKPLACE[wt]
+    loc = _norm(location)
+    if remote_flag is True or _REMOTE_LOC.search(loc):
+        return Mode.remote
+    if "hybrid" in loc:
+        return Mode.hybrid
+    if loc.strip():
+        return Mode.onsite
+    return Mode.unknown
+
+
+def _countries(pairs: dict[str, list[str]]) -> dict[str, str]:
+    return {_norm(name): iso for iso, names in pairs.items() for name in names}
+
+
+EUROPE_COUNTRIES: dict[str, str] = _countries({
+    "AL": ["Albania", "Shqiperia"],
+    "AD": ["Andorra"],
+    "AT": ["Austria", "Osterreich", "Oesterreich"],
+    "BE": ["Belgium", "Belgique", "Belgie", "Belgien"],
+    "BA": ["Bosnia and Herzegovina", "Bosnia", "Bosna i Hercegovina"],
+    "BG": ["Bulgaria"],
+    "HR": ["Croatia", "Hrvatska"],
+    "CY": ["Cyprus"],
+    "CZ": ["Czech Republic", "Czechia", "Cesko"],
+    "DK": ["Denmark", "Danmark"],
+    "EE": ["Estonia", "Eesti"],
+    "FI": ["Finland", "Suomi"],
+    "FR": ["France"],
+    "DE": ["Germany", "Deutschland"],
+    "GR": ["Greece", "Hellas"],
+    "HU": ["Hungary", "Magyarorszag"],
+    "IS": ["Iceland", "Island"],
+    "IE": ["Ireland", "Eire"],
+    "IT": ["Italy", "Italia"],
+    "XK": ["Kosovo"],
+    "LV": ["Latvia", "Latvija"],
+    "LI": ["Liechtenstein"],
+    "LT": ["Lithuania", "Lietuva"],
+    "LU": ["Luxembourg", "Luxemburg"],
+    "MT": ["Malta"],
+    "MD": ["Moldova"],
+    "ME": ["Montenegro", "Crna Gora"],
+    "NL": ["Netherlands", "The Netherlands", "Nederland", "Holland"],
+    "MK": ["North Macedonia", "Macedonia"],
+    "NO": ["Norway", "Norge"],
+    "PL": ["Poland", "Polska"],
+    "PT": ["Portugal"],
+    "RO": ["Romania"],
+    "RS": ["Serbia", "Srbija"],
+    "SK": ["Slovakia", "Slovensko"],
+    "SI": ["Slovenia", "Slovenija"],
+    "ES": ["Spain", "Espana"],
+    "SE": ["Sweden", "Sverige"],
+    "CH": ["Switzerland", "Schweiz", "Suisse", "Svizzera"],
+    "GB": ["United Kingdom", "UK", "Great Britain", "England", "Scotland", "Wales", "Northern Ireland"],
+})
+
+_CITIES: dict[str, str] = _countries({
+    "DE": ["Berlin", "Munchen", "Munich", "Muenchen", "Hamburg"],
+    "FR": ["Paris", "Lyon"],
+    "NL": ["Amsterdam", "Rotterdam"],
+    "PT": ["Lisboa", "Lisbon", "Porto"],
+    "ES": ["Madrid", "Barcelona"],
+    "IT": ["Milano", "Milan", "Roma", "Rome"],
+    "IE": ["Dublin"],
+    "GB": ["London"],
+    "CH": ["Zurich", "Basel"],
+    "AT": ["Wien", "Vienna"],
+    "DK": ["Copenhagen"],
+    "SE": ["Stockholm"],
+    "NO": ["Oslo"],
+    "FI": ["Helsinki"],
+    "BE": ["Brussels"],
+    "PL": ["Warsaw"],
+    "CZ": ["Prague"],
+})
+
+_PLACES = {**_CITIES, **EUROPE_COUNTRIES}
+_PLACE_RE = re.compile(r"\b(" + "|".join(re.escape(k) for k in sorted(_PLACES, key=len, reverse=True)) + r")\b")
+_WORLDWIDE_RE = re.compile(r"\b(?:worldwide|anywhere|global|europe|emea|eu|cet|cest)\b")
+
+
+def guess_country(location: str | None) -> str | None:
+    m = _PLACE_RE.search(_norm(location))
+    return _PLACES[m.group(1)] if m else None
+
+
+def is_europe_or_worldwide(location: str | None) -> bool:
+    loc = _norm(location)
+    if not loc.strip():
+        return True
+    return bool(_WORLDWIDE_RE.search(loc) or _PLACE_RE.search(loc))

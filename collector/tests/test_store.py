@@ -1,7 +1,13 @@
 from datetime import datetime, timedelta, timezone
 
+import hashlib
+
+import pytest
+from postgrest import SyncPostgrestClient
+from postgrest.types import CountMethod, ReturnMethod
+
 from radark.models import Kind, Opportunity
-from radark.store import JsonStore, SupabaseStore, dedupe
+from radark.store import LOOKUP_BATCH, JsonStore, SupabaseStore, dedupe
 
 T1 = datetime(2026, 12, 1, tzinfo=timezone.utc)
 T2 = T1 + timedelta(days=1)
@@ -96,12 +102,15 @@ class FakeQuery:
         self.op, self.payload = "upsert", rows
         return self
 
-    def update(self, values):
+    def update(self, values, count=None, returning=ReturnMethod.representation):
         self.op, self.payload = "update", values
+        self.count, self.returning = count, returning
+        self.c.updates.append((values, count, returning))
         return self
 
     def in_(self, col, values):
-        assert len(values) <= 500
+        assert len(values) <= 100
+        self.c.in_sizes.append((col, len(values)))
         self.filters.append(lambda r: r.get(col) in values)
         return self
 
@@ -121,15 +130,20 @@ class FakeQuery:
                 t[r["id"]] = {**t.get(r["id"], {}), **r}
             return type("R", (), {"data": self.payload})()
         hit = [r for r in t.values() if all(f(r) for f in self.filters)]
+        count = None
         if self.op == "update":
             for r in hit:
                 r.update(self.payload)
-        return type("R", (), {"data": [dict(r) for r in hit]})()
+            count = len(hit) if self.count == CountMethod.exact else None
+            if self.returning == ReturnMethod.minimal:
+                hit = []
+        return type("R", (), {"data": [dict(r) for r in hit], "count": count})()
 
 
 class FakeClient:
     def __init__(self):
         self.tables, self.upsert_sizes = {}, []
+        self.in_sizes, self.updates = [], []
 
     def table(self, name):
         return FakeQuery(self, name)
@@ -179,11 +193,94 @@ def test_supabase_upsert_same_id_twice_writes_one_row():
 
 
 def test_close_rejects_naive_datetime(tmp_path):
-    import pytest
-
     naive = datetime(2026, 12, 2)
     for s in (JsonStore(tmp_path / "s.json"), SupabaseStore("u", "k", client=FakeClient())):
         with pytest.raises(ValueError, match="timezone-aware"):
             s.close_stale(["x"], naive)
         with pytest.raises(ValueError, match="timezone-aware"):
             s.close_expired(naive)
+
+
+def test_upsert_rejects_naive_seen_at(tmp_path):
+    naive = datetime(2026, 12, 2)
+    for s in (JsonStore(tmp_path / "s.json"), SupabaseStore("u", "k", client=FakeClient())):
+        with pytest.raises(ValueError, match="timezone-aware"):
+            s.upsert([opp("1")], naive)
+        with pytest.raises(ValueError, match="timezone-aware"):
+            s.upsert([], naive)
+
+
+def test_supabase_lookups_use_batches_of_100():
+    client = FakeClient()
+    s = SupabaseStore("u", "k", client=client)
+    assert s.upsert([opp(str(i)) for i in range(250)], T1) == 250
+    assert LOOKUP_BATCH == 100
+    assert client.in_sizes == [("id", 100), ("id", 100), ("id", 50),
+                               ("content_hash", 100), ("content_hash", 100), ("content_hash", 50)]
+    assert client.upsert_sizes == [250]
+
+
+def test_in_filter_for_100_hashes_fits_in_url():
+    hashes = [hashlib.sha256(str(i).encode()).hexdigest() for i in range(LOOKUP_BATCH)]
+    q = (
+        SyncPostgrestClient("https://abc.supabase.co/rest/v1")
+        .from_("opportunities")
+        .select("id, content_hash, first_seen_at, status")
+        .in_("content_hash", hashes)
+    )
+    encoded = str(q.request.params)
+    assert "content_hash=in.%28" in encoded
+    assert len(encoded) < 8000
+
+
+def test_supabase_close_uses_exact_count_and_minimal_return():
+    client = FakeClient()
+    s = SupabaseStore("u", "k", client=client)
+    s.upsert([opp("1", deadline=T1), opp("2"), opp("3", source="devpost")], T1)
+    client.updates.clear()
+    assert s.close_expired(T2) == 1
+    assert s.close_stale(["arbeitnow", "devpost"], T2) == 2
+    assert s.close_stale(["arbeitnow"], T2) == 0
+    assert [(c, r) for _, c, r in client.updates] == [(CountMethod.exact, ReturnMethod.minimal)] * 3
+
+
+def _store_cases(tmp_path):
+    client = FakeClient()
+    return [
+        (JsonStore(tmp_path / "s.json"), lambda s: s.rows()),
+        (SupabaseStore("u", "k", client=client), lambda s: client.tables["opportunities"]),
+    ]
+
+
+def test_hash_owned_by_closed_row_is_released(tmp_path):
+    for store, rows in _store_cases(tmp_path):
+        old = with_hash(opp("1"), "H")
+        new = with_hash(opp("2"), "H")
+        store.upsert([old], T1)
+        store.close_stale(["arbeitnow"], T2)
+        assert store.upsert([new], T2) == 1
+        r = rows(store)
+        assert r[new.id]["content_hash"] == "H" and r[new.id]["status"] == "open"
+        assert r[old.id]["content_hash"] == f"H:{old.id}"
+        assert r[old.id]["status"] == "closed"
+
+
+def test_hash_owned_by_open_row_is_skipped(tmp_path):
+    for store, rows in _store_cases(tmp_path):
+        old = with_hash(opp("1"), "H")
+        new = with_hash(opp("2"), "H")
+        store.upsert([old], T1)
+        assert store.upsert([new], T2) == 0
+        r = rows(store)
+        assert new.id not in r
+        assert r[old.id]["content_hash"] == "H"
+
+
+def test_same_id_with_changed_hash_is_updated(tmp_path):
+    for store, rows in _store_cases(tmp_path):
+        o = with_hash(opp("1"), "H")
+        store.upsert([o], T1)
+        assert store.upsert([with_hash(o, "H2")], T2) == 1
+        r = rows(store)
+        assert r[o.id]["content_hash"] == "H2"
+        assert r[o.id]["first_seen_at"] == T1.isoformat()

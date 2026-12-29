@@ -1,11 +1,14 @@
 import json
 from datetime import datetime
 from pathlib import Path
-from typing import Protocol
+from typing import NamedTuple, Protocol
+
+from postgrest.types import CountMethod, ReturnMethod
 
 from radark.models import Opportunity
 
-BATCH = 500
+BATCH = 500  # rows per upsert request body
+LOOKUP_BATCH = 100  # values per in_() GET filter: 100 sha256 hashes keep the URL under ~7KB
 TABLE = "opportunities"
 
 
@@ -28,30 +31,44 @@ def to_row(o: Opportunity) -> dict:
     return o.model_dump(mode="json")
 
 
+class Plan(NamedTuple):
+    rows: list[dict]
+    # old row id -> new content_hash, freeing a hash held by a closed row; apply before rows
+    renames: dict[str, str]
+
+
+def released_hash(content_hash: str, old_id: str) -> str:
+    return f"{content_hash}:{old_id}"
+
+
 def plan_upsert(
     existing_rows_by_id: dict[str, dict],
-    hash_owner_by_hash: dict[str, str],
+    hash_owner_by_hash: dict[str, dict],
     items: list[Opportunity],
     seen_at: datetime,
-) -> list[dict]:
-    """Rows to write. Shared by every store so the rules live in one place.
+) -> Plan:
+    """Rows to write and hashes to release. Shared by every store so the rules live in one place.
 
-    hash_owner_by_hash is updated in place with the hashes claimed by planned rows.
+    hash_owner_by_hash maps content_hash -> {"id", "status"} of the stored row holding it,
+    and is updated in place with the hashes claimed by planned rows. A hash held by an open
+    row with another id is a duplicate (skipped); one held by a closed row is released.
     """
     seen = seen_at.isoformat()
-    out = []
+    rows, renames = [], {}
     for o in dedupe(items):
         owner = hash_owner_by_hash.get(o.content_hash)
-        if owner is not None and owner != o.id:
-            continue  # same posting already stored under another id
+        if owner is not None and owner["id"] != o.id:
+            if owner["status"] == "open":
+                continue  # same posting already stored under another id
+            renames[owner["id"]] = released_hash(o.content_hash, owner["id"])  # reposted
         row = to_row(o)
         existing = existing_rows_by_id.get(o.id)
         row["first_seen_at"] = existing["first_seen_at"] if existing else seen
         row["last_seen_at"] = seen
         row["status"] = "open"
-        hash_owner_by_hash[o.content_hash] = o.id
-        out.append(row)
-    return out
+        hash_owner_by_hash[o.content_hash] = {"id": o.id, "status": "open"}
+        rows.append(row)
+    return Plan(rows, renames)
 
 
 def is_stale(row: dict, sources: list[str], older_than: datetime) -> bool:
@@ -97,13 +114,16 @@ class JsonStore:
         )
 
     def upsert(self, items: list[Opportunity], seen_at: datetime) -> int:
+        _require_aware(seen_at, "seen_at")
         rows = self.rows()
-        owners = {r["content_hash"]: i for i, r in rows.items()}
-        planned = plan_upsert(rows, owners, items, seen_at)
-        for r in planned:
+        owners = {r["content_hash"]: {"id": i, "status": r["status"]} for i, r in rows.items()}
+        plan = plan_upsert(rows, owners, items, seen_at)
+        for old_id, new_hash in plan.renames.items():
+            rows[old_id]["content_hash"] = new_hash
+        for r in plan.rows:
             rows[r["id"]] = r
         self._save(rows)
-        return len(planned)
+        return len(plan.rows)
 
     def _close(self, predicate) -> int:
         rows = self.rows()
@@ -140,10 +160,10 @@ class SupabaseStore:
 
     def _select_in(self, column: str, values: list[str]) -> list[dict]:
         found = []
-        for chunk in _chunks(values):
+        for chunk in _chunks(values, LOOKUP_BATCH):
             res = (
                 self.client.table(TABLE)
-                .select("id, content_hash, first_seen_at")
+                .select("id, content_hash, first_seen_at, status")
                 .in_(column, chunk)
                 .execute()
             )
@@ -151,37 +171,37 @@ class SupabaseStore:
         return found
 
     def upsert(self, items: list[Opportunity], seen_at: datetime) -> int:
+        _require_aware(seen_at, "seen_at")
         if not items:
             return 0
         existing = {r["id"]: r for r in self._select_in("id", [o.id for o in items])}
         by_hash = self._select_in("content_hash", [o.content_hash for o in items])
-        owners = {r["content_hash"]: r["id"] for r in by_hash}
-        planned = plan_upsert(existing, owners, items, seen_at)
-        for chunk in _chunks(planned):
+        owners = {r["content_hash"]: {"id": r["id"], "status": r["status"]} for r in by_hash}
+        plan = plan_upsert(existing, owners, items, seen_at)
+        for old_id, new_hash in plan.renames.items():
+            self.client.table(TABLE).update({"content_hash": new_hash}).eq("id", old_id).execute()
+        for chunk in _chunks(plan.rows):
             self.client.table(TABLE).upsert(chunk, on_conflict="id").execute()
-        return len(planned)
+        return len(plan.rows)
+
+    def _close_where(self, build) -> int:
+        query = self.client.table(TABLE).update(
+            {"status": "closed"}, count=CountMethod.exact, returning=ReturnMethod.minimal
+        )
+        return build(query).execute().count or 0
 
     def close_stale(self, sources: list[str], older_than: datetime) -> int:
         _require_aware(older_than, "older_than")
         if not sources:
             return 0
-        res = (
-            self.client.table(TABLE)
-            .update({"status": "closed"})
-            .in_("source", sources)
+        return self._close_where(
+            lambda q: q.in_("source", sources)
             .eq("status", "open")
             .lt("last_seen_at", older_than.isoformat())
-            .execute()
         )
-        return len(res.data)
 
     def close_expired(self, now: datetime) -> int:
         _require_aware(now, "now")
-        res = (
-            self.client.table(TABLE)
-            .update({"status": "closed"})
-            .eq("status", "open")
-            .lt("deadline", now.isoformat())
-            .execute()
+        return self._close_where(
+            lambda q: q.eq("status", "open").lt("deadline", now.isoformat())
         )
-        return len(res.data)

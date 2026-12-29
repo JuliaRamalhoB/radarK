@@ -1,0 +1,93 @@
+{
+ "jobs": [
+  {
+   "id": 8955474002,
+   "title": "Associate Backend Engineer",
+   "absolute_url": "https://job-boards.greenhouse.io/gitlab/jobs/8955474002",
+   "location": {
+    "name": "Remote, United Kingdom"
+   },
+   "first_published": "2026-12-08T19:03:42-05:00",
+   "updated_at": "2026-12-22T11:46:54-05:00",
+   "application_deadline": null,
+   "content": "&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;GitLab is the intelligent orchestration platform for DevSecOps. GitLab enables organizations to increase developer productivity, improve operational efficiency, reduce security and compliance risk, and accelerate digital transformation. More than 50 million registered users and more than 50% of the Fortune 100* trust GitLab to ship better, more secure software faster.&lt;/p&gt;\n&lt;p&gt;The same principles built into our products are reflected in how our team works: we embrace AI as a core productivity multiplier, with all team members expect",
+   "departments": [
+    {
+     "id": 4144737002,
+     "name": "Engineering - Generalist",
+     "child_ids": [],
+     "parent_id": 4011044002
+    }
+   ],
+   "company_name": "GitLab"
+  },
+  {
+   "id": 8950794002,
+   "title": "Junior Talent Operations Specialist",
+   "absolute_url": "https://job-boards.greenhouse.io/gitlab/jobs/8950794002",
+   "location": {
+    "name": "Remote, United States"
+   },
+   "first_published": "2026-11-23T18:03:54-05:00",
+   "updated_at": "2026-12-22T11:46:53-05:00",
+   "application_deadline": null,
+   "content": "&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;GitLab is the intelligent orchestration platform for DevSecOps. GitLab enables organizations to increase developer productivity, improve operational efficiency, reduce security and compliance risk, and accelerate digital transformation. More than 50 million registered users and more than 50% of the Fortune 100* trust GitLab to ship better, more secure software faster.&lt;/p&gt;\n&lt;p&gt;The same principles built into our products are reflected in how our team works: we embrace AI as a core productivity multiplier, with all team members expect",
+   "departments": [
+    {
+     "id": 4011065002,
+     "name": "Talent Acquisition",
+     "child_ids": [],
+     "parent_id": 4111246002
+    }
+   ],
+   "company_name": "GitLab"
+  },
+  {
+   "id": 8981301002,
+   "title": "Counsel, Senior Compliance Specialist ",
+   "absolute_url": "https://job-boards.greenhouse.io/gitlab/jobs/8981301002",
+   "location": {
+    "name": "Remote, Netherlands; Remote, United Kingdom"
+   },
+   "first_published": "2026-12-15T12:01:11-05:00",
+   "updated_at": "2026-12-22T16:52:04-05:00",
+   "application_deadline": null,
+   "content": "&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;GitLab is the intelligent orchestration platform for DevSecOps. GitLab enables organizations to increase developer productivity, improve operational efficiency, reduce security and compliance risk, and accelerate digital transformation. More than 50 million registered users and more than 50% of the Fortune 100* trust GitLab to ship better, more secure software faster.&lt;/p&gt;\n&lt;p&gt;The same principles built into our products are reflected in how our team works: we embrace AI as a core productivity multiplier, with all team members expect",
+   "departments": [
+    {
+     "id": 4043188002,
+     "name": "Legal",
+     "child_ids": [
+      4111248002
+     ],
+     "parent_id": 4021661002
+    }
+   ],
+   "company_name": "GitLab"
+  },
+  {
+   "id": 8918853002,
+   "title": "Senior Assigned Support Engineer-(Designated / Premier Support)",
+   "absolute_url": "https://job-boards.greenhouse.io/gitlab/jobs/8918853002",
+   "location": {
+    "name": "Bangalore, India"
+   },
+   "first_published": "2026-10-28T04:28:45-04:00",
+   "updated_at": "2026-12-22T11:46:47-05:00",
+   "application_deadline": null,
+   "content": "&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;GitLab is the intelligent orchestration platform for DevSecOps. GitLab enables organizations to increase developer productivity, improve operational efficiency, reduce security and compliance risk, and accelerate digital transformation. More than 50 million registered users and more than 50% of the Fortune 100* trust GitLab to ship better, more secure software faster.&lt;/p&gt;\n&lt;p&gt;The same principles built into our products are reflected in how our team works: we embrace AI as a core productivity multiplier, with all team members expect",
+   "departments": [
+    {
+     "id": 4099701002,
+     "name": "ASE",
+     "child_ids": [],
+     "parent_id": 4011053002
+    }
+   ],
+   "company_name": "GitLab"
+  }
+ ],
+ "meta": {
+  "total": 4
+ }
+}

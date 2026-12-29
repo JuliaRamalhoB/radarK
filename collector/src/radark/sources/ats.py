@@ -1,0 +1,166 @@
+import logging
+import time
+import tomllib
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Literal
+
+import httpx
+
+from radark.classify import classify_level, detect_mode, guess_country, is_europe_or_worldwide
+from radark.http import SourceError, get_json
+from radark.models import Kind, Level, Mode, Opportunity
+from radark.text import html_to_text
+
+log = logging.getLogger(__name__)
+
+GREENHOUSE_URL = "https://boards-api.greenhouse.io/v1/boards/{token}/jobs?content=true"
+LEVER_URL = "https://api.lever.co/v0/postings/{token}?mode=json"
+
+
+@dataclass
+class Company:
+    name: str
+    ats: Literal["greenhouse", "lever"]
+    token: str
+    areas: list[str]
+
+
+def load_companies(path: Path) -> list[Company]:
+    data = tomllib.loads(Path(path).read_text(encoding="utf-8"))
+    return [
+        Company(c["name"], c["ats"], c["token"], list(c.get("areas", [])))
+        for c in data.get("company", [])
+    ]
+
+
+def _parse_iso(value: str | None) -> datetime | None:
+    if not value:
+        return None
+    try:
+        dt = datetime.fromisoformat(value)
+    except ValueError:
+        return None
+    return dt if dt.tzinfo else dt.replace(tzinfo=UTC)
+
+
+def _wanted(level: Level, mode: Mode, location: str | None) -> bool:
+    if level not in (Level.internship, Level.entry):
+        return False
+    return mode == Mode.remote or is_europe_or_worldwide(location)
+
+
+class _BoardSource:
+    name: str
+    url_template: str
+
+    def __init__(self, companies: list[Company]):
+        self.companies = companies
+
+    def _items(self, payload) -> list[dict]:
+        raise NotImplementedError
+
+    def _map(self, company: Company, raw: dict) -> Opportunity | None:
+        raise NotImplementedError
+
+    def fetch(self, client: httpx.Client) -> list[Opportunity]:
+        out: list[Opportunity] = []
+        failed = 0
+        for i, company in enumerate(self.companies):
+            if i:
+                time.sleep(1)
+            try:
+                payload = get_json(client, self.url_template.format(token=company.token))
+                raws = self._items(payload)
+            except (SourceError, AttributeError, TypeError) as e:
+                failed += 1
+                log.warning("%s board %s skipped: %s", self.name, company.token, e)
+                continue
+            for raw in raws:
+                try:
+                    opp = self._map(company, raw)
+                except (KeyError, TypeError, ValueError, AttributeError):
+                    continue
+                if opp:
+                    out.append(opp)
+        if self.companies and failed == len(self.companies):
+            raise SourceError(f"{self.name}: all {failed} boards failed")
+        return out
+
+
+def _kind(level: Level) -> Kind:
+    return Kind.internship if level == Level.internship else Kind.job_entry
+
+
+class GreenhouseSource(_BoardSource):
+    name = "greenhouse"
+    url_template = GREENHOUSE_URL
+
+    def _items(self, payload) -> list[dict]:
+        return payload["jobs"]
+
+    def _map(self, company: Company, raw: dict) -> Opportunity | None:
+        title = raw["title"]
+        description = html_to_text(raw.get("content") or "")
+        level = classify_level(title, description)
+        location = (raw.get("location") or {}).get("name")
+        mode = detect_mode(None, location)
+        if not _wanted(level, mode, location):
+            return None
+        return Opportunity.build(
+            source=self.name,
+            source_id=f"{company.token}:{raw['id']}",
+            kind=_kind(level),
+            title=title,
+            organization=raw.get("company_name") or company.name,
+            description=description,
+            url=raw["absolute_url"],
+            location=location,
+            country=guess_country(location),
+            mode=mode,
+            level=level,
+            tags=company.areas + [d["name"] for d in raw.get("departments") or [] if d.get("name")],
+            posted_at=_parse_iso(raw.get("first_published")),
+            deadline=_parse_iso(raw.get("application_deadline")),
+        )
+
+
+class LeverSource(_BoardSource):
+    name = "lever"
+    url_template = LEVER_URL
+
+    def _items(self, payload) -> list[dict]:
+        if not isinstance(payload, list):
+            raise TypeError("unexpected Lever payload")
+        return payload
+
+    def _map(self, company: Company, raw: dict) -> Opportunity | None:
+        title = raw["text"]
+        cats = raw.get("categories") or {}
+        description = "\n\n".join(
+            p for p in (raw.get("descriptionPlain"), raw.get("additionalPlain")) if p
+        )
+        commitment = cats.get("commitment")
+        level = classify_level(title, description, [commitment] if commitment else None)
+        location = cats.get("location")
+        mode = detect_mode(None, location, raw.get("workplaceType"))
+        if not _wanted(level, mode, location):
+            return None
+        created = raw.get("createdAt")
+        team = cats.get("team")
+        return Opportunity.build(
+            source=self.name,
+            source_id=f"{company.token}:{raw['id']}",
+            kind=_kind(level),
+            title=title,
+            organization=company.name,
+            description=description,
+            url=raw["hostedUrl"],
+            location=location,
+            country=raw.get("country") or guess_country(location),
+            mode=mode,
+            level=level,
+            tags=company.areas + ([team] if team else []),
+            posted_at=datetime.fromtimestamp(created / 1000, UTC) if created else None,
+        )

@@ -20,15 +20,18 @@ Precisa de Python 3.12. No PowerShell, na pasta do projeto:
 ```powershell
 cd collector
 python -m venv .venv
-.venv\Scripts\activate
-pip install -e ".[dev]"
-pytest tests
-python -m radark.run --store json
+.venv\Scripts\python -m pip install -e ".[dev]"
+.venv\Scripts\python -m pytest tests
+.venv\Scripts\python -m radark.run --store json
 ```
+
+Os comandos chamam o Python da `.venv` diretamente, por isso não é preciso "ativar" nada. (Se preferir usar `.venv\Scripts\activate` e o PowerShell disser que a execução de scripts está desativada, corra uma vez `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.)
 
 O último comando grava os resultados em ficheiros JSON na pasta `collector/out`, sem precisar de conta nenhuma.
 
-Para conferir se as empresas da lista ainda existem: `python scripts/check_companies.py`.
+Para conferir se as empresas da lista ainda existem: `.venv\Scripts\python scripts/check_companies.py`.
+
+Para gravar no Supabase a partir do seu computador, copie `collector/.env.example` para `collector/.env`, preencha os dois valores (ver abaixo) e corra `.venv\Scripts\python -m radark.run`. O `.env` nunca vai para o GitHub.
 
 ## Configuração única (online)
 
@@ -37,20 +40,24 @@ Para conferir se as empresas da lista ainda existem: `python scripts/check_compa
 1. Crie uma conta em https://supabase.com e um projeto novo (plano Free). Em região, escolha **EU (Frankfurt)**.
 2. No menu, abra **SQL Editor** e clique em **New query**.
 3. Abra o ficheiro `supabase/migrations/20261229000000_opportunities.sql`, copie todo o conteúdo, cole no editor e clique em **Run**.
-4. Vá a **Project Settings → API** e copie dois valores: o **Project URL** e a chave **service_role**.
+4. Copie dois valores:
+   - o **Project URL** (em **Project Settings → Data API**, ou no botão **Connect** no topo);
+   - uma chave secreta, em **Project Settings → API Keys**. Nos painéis novos, use a **secret key** (começa por `sb_secret_…`; se não existir, clique em criar uma). A chave antiga **service_role** continua a funcionar e fica no separador **Legacy API keys**. Qualquer uma das duas serve como `SUPABASE_SERVICE_ROLE_KEY`.
 
 ### 2. GitHub (repositório público)
 
 1. Crie um repositório **público** no GitHub (por exemplo `radark`) e envie o código para lá.
 2. No repositório: **Settings → Secrets and variables → Actions → New repository secret**. Crie dois segredos:
    - `SUPABASE_URL`: o Project URL
-   - `SUPABASE_SERVICE_ROLE_KEY`: a chave service_role
+   - `SUPABASE_SERVICE_ROLE_KEY`: a secret key (`sb_secret_…`) ou a chave service_role
 3. Abra a aba **Actions**, escolha **collect** e clique em **Run workflow**. Se ficar verde, a coleta funcionou. Depois disso corre sozinho de 6 em 6 horas.
 4. Confira no Supabase, em **Table Editor**, a tabela `opportunities`.
 
+**Atenção:** em repositórios públicos, o GitHub desliga os workflows agendados depois de 60 dias sem atividade no repositório (sem commits, por exemplo). Se a coleta parar, abra **Actions → collect** e clique em **Enable workflow** (e depois em **Run workflow** para correr logo). Qualquer commit no repositório também reinicia a contagem.
+
 ## Aviso importante
 
-**Nunca** coloque a chave `service_role` no código, em ficheiros do repositório ou no site. Ela dá acesso total à base de dados. Guarde-a só nos Secrets do GitHub. O repositório é público, por isso qualquer coisa que entre nele fica visível a todos.
+**Nunca** coloque a chave secreta (`sb_secret_…` ou `service_role`) no código, em ficheiros do repositório ou no site. Ela dá acesso total à base de dados. Guarde-a só nos Secrets do GitHub. O repositório é público, por isso qualquer coisa que entre nele fica visível a todos.
 
 ## Próximas fases
 

@@ -4,3 +4,4 @@ __pycache__/
 collector/out/
 .pytest_cache/
 .superpowers/
+*.egg-info/

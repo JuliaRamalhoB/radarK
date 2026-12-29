@@ -1,0 +1,8 @@
+pyproject.toml
+src/radark/__init__.py
+src/radark.egg-info/PKG-INFO
+src/radark.egg-info/SOURCES.txt
+src/radark.egg-info/dependency_links.txt
+src/radark.egg-info/requires.txt
+src/radark.egg-info/top_level.txt
+tests/test_text.py

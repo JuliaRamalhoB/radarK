@@ -1,0 +1,289 @@
+# Curated public Greenhouse/Lever boards. Verify with scripts/check_companies.py
+
+[[company]]
+name = "GitLab"
+ats = "greenhouse"
+token = "gitlab"
+areas = ["tecnologia"]
+
+[[company]]
+name = "Stripe"
+ats = "greenhouse"
+token = "stripe"
+areas = ["tecnologia"]
+
+[[company]]
+name = "Cloudflare"
+ats = "greenhouse"
+token = "cloudflare"
+areas = ["tecnologia"]
+
+[[company]]
+name = "Datadog"
+ats = "greenhouse"
+token = "datadog"
+areas = ["tecnologia"]
+
+[[company]]
+name = "Elastic"
+ats = "greenhouse"
+token = "elastic"
+areas = ["tecnologia"]
+
+[[company]]
+name = "MongoDB"
+ats = "greenhouse"
+token = "mongodb"
+areas = ["tecnologia"]
+
+[[company]]
+name = "Databricks"
+ats = "greenhouse"
+token = "databricks"
+areas = ["tecnologia"]
+
+[[company]]
+name = "Figma"
+ats = "greenhouse"
+token = "figma"
+areas = ["tecnologia"]
+
+[[company]]
+name = "Airbnb"
+ats = "greenhouse"
+token = "airbnb"
+areas = ["tecnologia"]
+
+[[company]]
+name = "Discord"
+ats = "greenhouse"
+token = "discord"
+areas = ["tecnologia"]
+
+[[company]]
+name = "Twilio"
+ats = "greenhouse"
+token = "twilio"
+areas = ["tecnologia"]
+
+[[company]]
+name = "Okta"
+ats = "greenhouse"
+token = "okta"
+areas = ["tecnologia"]
+
+[[company]]
+name = "Asana"
+ats = "greenhouse"
+token = "asana"
+areas = ["tecnologia"]
+
+[[company]]
+name = "Dropbox"
+ats = "greenhouse"
+token = "dropbox"
+areas = ["tecnologia"]
+
+[[company]]
+name = "Coinbase"
+ats = "greenhouse"
+token = "coinbase"
+areas = ["tecnologia"]
+
+[[company]]
+name = "Reddit"
+ats = "greenhouse"
+token = "reddit"
+areas = ["tecnologia"]
+
+[[company]]
+name = "Pinterest"
+ats = "greenhouse"
+token = "pinterest"
+areas = ["tecnologia"]
+
+[[company]]
+name = "Celonis"
+ats = "greenhouse"
+token = "celonis"
+areas = ["tecnologia"]
+
+[[company]]
+name = "Grafana Labs"
+ats = "greenhouse"
+token = "grafanalabs"
+areas = ["tecnologia"]
+
+[[company]]
+name = "Contentful"
+ats = "greenhouse"
+token = "contentful"
+areas = ["tecnologia"]
+
+[[company]]
+name = "N26"
+ats = "greenhouse"
+token = "n26"
+areas = ["tecnologia"]
+
+[[company]]
+name = "Scale AI"
+ats = "greenhouse"
+token = "scaleai"
+areas = ["tecnologia"]
+
+[[company]]
+name = "Anthropic"
+ats = "greenhouse"
+token = "anthropic"
+areas = ["tecnologia"]
+
+[[company]]
+name = "Vercel"
+ats = "greenhouse"
+token = "vercel"
+areas = ["tecnologia"]
+
+[[company]]
+name = "Palantir"
+ats = "lever"
+token = "palantir"
+areas = ["tecnologia"]
+
+[[company]]
+name = "Spotify"
+ats = "lever"
+token = "spotify"
+areas = ["tecnologia"]
+
+[[company]]
+name = "Nielsen"
+ats = "lever"
+token = "nielsen"
+areas = ["tecnologia"]
+
+[[company]]
+name = "Binance"
+ats = "lever"
+token = "binance"
+areas = ["tecnologia"]
+
+[[company]]
+name = "Jobandtalent"
+ats = "lever"
+token = "jobandtalent"
+areas = ["tecnologia"]
+
+[[company]]
+name = "Veepee"
+ats = "lever"
+token = "veepee"
+areas = ["tecnologia"]
+
+[[company]]
+name = "Pigment"
+ats = "lever"
+token = "pigment"
+areas = ["tecnologia"]
+
+[[company]]
+name = "Qonto"
+ats = "lever"
+token = "qonto"
+areas = ["tecnologia"]
+
+[[company]]
+name = "Recursion"
+ats = "greenhouse"
+token = "recursionpharmaceuticals"
+areas = ["biotecnologia", "tecnologia"]
+
+[[company]]
+name = "Natera"
+ats = "greenhouse"
+token = "natera"
+areas = ["biotecnologia"]
+
+[[company]]
+name = "Ginkgo Bioworks"
+ats = "greenhouse"
+token = "ginkgobioworks"
+areas = ["biotecnologia"]
+
+[[company]]
+name = "Twist Bioscience"
+ats = "greenhouse"
+token = "twistbioscience"
+areas = ["biotecnologia"]
+
+[[company]]
+name = "Relay Therapeutics"
+ats = "greenhouse"
+token = "relaytherapeutics"
+areas = ["biotecnologia"]
+
+[[company]]
+name = "Beam Therapeutics"
+ats = "greenhouse"
+token = "beamtherapeutics"
+areas = ["biotecnologia"]
+
+[[company]]
+name = "Adaptive Biotechnologies"
+ats = "greenhouse"
+token = "adaptivebiotechnologies"
+areas = ["biotecnologia"]
+
+[[company]]
+name = "Blueprint Medicines"
+ats = "greenhouse"
+token = "blueprintmedicines"
+areas = ["biotecnologia"]
+
+[[company]]
+name = "Revolution Medicines"
+ats = "greenhouse"
+token = "revolutionmedicines"
+areas = ["biotecnologia"]
+
+[[company]]
+name = "Flatiron Health"
+ats = "greenhouse"
+token = "flatironhealth"
+areas = ["biotecnologia", "tecnologia"]
+
+[[company]]
+name = "GeneDx"
+ats = "greenhouse"
+token = "genedx"
+areas = ["biotecnologia"]
+
+[[company]]
+name = "Cellarity"
+ats = "greenhouse"
+token = "cellarity"
+areas = ["biotecnologia"]
+
+[[company]]
+name = "AbCellera"
+ats = "greenhouse"
+token = "abcellera"
+areas = ["biotecnologia"]
+
+[[company]]
+name = "Butterfly Network"
+ats = "greenhouse"
+token = "butterflynetwork"
+areas = ["biotecnologia", "tecnologia"]
+
+[[company]]
+name = "Neumora"
+ats = "greenhouse"
+token = "neumora"
+areas = ["biotecnologia"]
+
+[[company]]
+name = "ZEISS"
+ats = "lever"
+token = "zeiss"
+areas = ["biotecnologia", "ciencias"]

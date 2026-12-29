@@ -1,0 +1,106 @@
+{
+ "data": [
+  {
+   "slug": "senior-front-end-developer-berlin-63333",
+   "company_name": "Resourceful Talent Group",
+   "title": "Senior Front-End Developer",
+   "description": "<p>We are hiring a Senior Front-End Developer for our client, a U.S.-based HealthTech company. We are looking for a hands-on developer with strong technical expertise who is comfortable working with modern technologies and AI-powered development tools.</p><p style=\";\"></p><p><strong>Responsibilities:</strong></p><ul><li><p>Develop and maintain scalable web applications using TypeScript, React, and Next.js.</p></li><li><p>Build responsive, user-friendly, and high-performance interfaces.</p></li><li><p>Integrate APIs, third-party services, and AWS cloud solutions.</p></li><li><p>Leverage AI development tools, such as Claude, to improve development efficiency.</p></li><li><p>Collaborate with cross-functional teams to deliver high-quality, secure, and maintainable solutions.</p></li></ul><p style=\";\"></p><br /><br /><ul><li><p>5–8 years of front-end development experience with strong proficiency in TypeScript, React, and Next.js.</p></li><li><p>Strong hands-on experience with AWS, API integrations, and AI-assisted development tools.</p></li><li><p>Experience working with U.S.-based companies and strong English communication skills.</p></li><li><p>Experience in healthcare or e-commerce, particularly online purchasing, order management, and shipping integrations, is highly preferred.</p></li><li><p>Availability to work during U.S. Eastern business hours (EST).</p></li></ul><p style=\";\"></p><p>Find <a href=\"https://www.arbeitnow.com\">Jobs in Germany</a> on Arbeitnow</a>",
+   "remote": false,
+   "url": "https://www.arbeitnow.com/jobs/companies/resourceful-talent-group/senior-front-end-developer-berlin-63333",
+   "tags": [
+    "Information technology",
+    "bachelor's degree"
+   ],
+   "job_types": [
+    "Full-time permanent",
+    "experienced"
+   ],
+   "location": "Berlin",
+   "created_at": 1798561208
+  },
+  {
+   "slug": "talent-acquisition-internship-hq-berlin-bergmannstr-214bergmannstr-302610",
+   "company_name": "Auto1Group",
+   "title": "Talent Acquisition Internship (m/w/d)",
+   "description": "&lt;h1&gt;&lt;strong&gt;Praktikum Talent Acquisition (m/w/d)&lt;/strong&gt;&lt;/h1&gt;\n&lt;p&gt;Du möchtest Recruiting nicht nur kennenlernen, sondern von Anfang an aktiv mitgestalten? Dann bist du bei uns genau richtig!&lt;/p&gt;\n&lt;p&gt;Werde Teil unseres Talent Acquisition Teams in Berlin und treibe gemeinsam mit uns das Wachstum der AUTO1 Group voran. Unser Fokus liegt auf High-Volume Hiring, unterschiedlichsten Positionsprofilen und ambitionierten Hiring Targets. Bei uns ist kein Tag wie der andere – Prioritäten ändern sich, Entscheidungen werden schnell getroffen und neue Ideen sind jederzeit willkommen.&lt;/p&gt;\n&lt;p&gt;Bei uns bekommst du die Möglichkeit, den gesamten Recruiting-Prozess kennenzulernen, eigene Verantwortung zu übernehmen und eng mit verschiedenen Business Areas zusammenzuarbeiten. Dabei erwarten dich abwechslungsreiche Aufgaben, wechselnde Prioritäten und die Möglichkeit, eigene Ideen einzubringen.&lt;/p&gt;\n&lt;p&gt;&lt;strong&gt;Unser Angebot&lt;/strong&gt;&lt;/p&gt;\n&lt;ul&gt;\n&lt;li&gt;Keine klassische Praktikantenrolle – du übernimmst ab Tag 1 Verantwortung für deine eigenen Recruiting-Prozesse&lt;/li&gt;\n&lt;li&gt;Eine steile Lernkurve durch Learning by Doing, regelmäßiges Feedback und direkten Austausch mit erfahrenen Recruiting-Experten&lt;/li&gt;\n&lt;li&gt;Ein flexibles Working Setup mit der Möglichkeit, remote und aus unserem Berliner Office zu arbeiten&lt;/li&gt;\n&lt;li&gt;Ein internationales, ambitioniertes Team mit flachen Hierarchien u",
+   "remote": false,
+   "url": "https://www.arbeitnow.com/jobs/companies/auto1group/talent-acquisition-internship-hq-berlin-bergmannstr-214bergmannstr-302610",
+   "tags": [
+    "People"
+   ],
+   "job_types": [],
+   "location": "HQ Berlin - Bergmannstr 214|Bergmannstr",
+   "created_at": 1798559740
+  },
+  {
+   "slug": "unpaid-internship-ai-stable-diffusion-generative-ai-image-generation-berlin-291649",
+   "company_name": "IndieKidz GmbH",
+   "title": "Unpaid Internship- AI-Stable diffusion & Generative AI Image generation",
+   "description": "<h2>About Us</h2><p>We are building <strong>Occibo</strong> (occibo.com), an AI-powered SaaS app that helps children’s book creators go from raw manuscript to print-ready output fast.</p><p>We are looking for a <strong>student intern (Unpaid mandatory Internship)</strong> who wants hands on work in <strong>image generation, LoRA training, multimodal systems, and fast experimentation.</strong></p><h2>What You Will Work On</h2><ul><li><p><strong>Image generation experiments</strong> for children’s book illustration workflows, style consistency, character consistency, page by page art direction.</p></li><li><p><strong>Dataset building and curation</strong>, reference collection, captioning, prompt sets, quality checks, bias and safety checks.</p></li><li><p><strong>LoRA training and evaluation</strong>, style LoRAs, character LoRAs, control of pose, composition, and repeatable outputs.</p></li><li><p><strong>Prompting systems and automated prompt generation</strong>, templates, constraints, negative prompts, reproducibility.</p></li><li><p><strong>Multimodal agentic workflows</strong> using Langchain/Langgraph or any other agentic framework, linking manuscript context to visual briefs, retrieval of reference guides, image and text grounding.</p></li><li><p><strong>Rapid testing harness</strong>, A, B comparisons, scoring rubrics, human review loops, failure analysis, iteration logs.</p></li><li><p><strong>LLMOps and MLOps basics</strong>, experiment tracking, model versioning, e",
+   "remote": true,
+   "url": "https://www.arbeitnow.com/jobs/companies/indiekidz-gmbh/unpaid-internship-ai-stable-diffusion-generative-ai-image-generation-berlin-291649",
+   "tags": [
+    "Remote",
+    "Data Scientist"
+   ],
+   "job_types": [
+    "Internship",
+    "internship",
+    "no experience required / student"
+   ],
+   "location": "Berlin",
+   "created_at": 1798558256
+  },
+  {
+   "slug": "werkstudentin-account-management-kundensupport-berlin-314227",
+   "company_name": "idealo internet GmbH",
+   "title": "Werkstudent:in – Account Management & Kundensupport (m/w/d)",
+   "description": "<p style=\";\">Als Werkstudent:in wirst du Teil unseres Teams, das täglich dafür sorgt, dass unsere Longtail-Händler erfolgreich auf idealo vertreten sind – und unsere Endkund:innen ein verlässliches Shopping-Erlebnis genießen.</p><p style=\";\">Du arbeitest operativ mit, bekommst fundierte Einblicke in modernes Account Management und hilfst dabei, Prozesse aktiv mitzugestalten.</p><p style=\";;\"></p><h3 style=\";\"><strong>Deine Aufgaben</strong></h3><ul><li><p>Unterstützung unserer Longtail-Händler bei allen Fragen rund um ihre Präsenz und Zusammenarbeit auf idealo</p></li><li><p>Beantwortung von Endkundenanfragen rund um die Nutzung der idealo Plattform.</p></li><li><p>Mitarbeit bei der Prüfung von Händlern auf Einhaltung unserer Qualitätsstandards.</p></li><li><p>Unterstützung des Account Managements bei vertrieblichen Themen (z. B. durch Vorbereitung von Account-Analysen, Identifikation von Optimierungspotenzialen).</p></li></ul><h3 style=\";\"><strong>Das bringst du mit</strong></h3><ul><li><p>Laufendes Studium, idealerweise mit wirtschaftlichem Schwerpunkt.</p></li><li><p>Zuverlässige, strukturierte und eigenständige Arbeitsweise.</p></li><li><p>Interesse an vertrieblichen Themen.</p></li><li><p>Gute Deutschkenntnisse in Wort und Schrift.</p></li><li><p>Zuverlässige, strukturierte und eigenständige Arbeitsweise.</p></li><li><p>Analytisches Denkvermögen und schnelle Auffassungsgabe.</p></li></ul><br /><br /><h3><strong>Bei idealo erwartet dich</strong></h3><ul><li><p><strong>Du ",
+   "remote": false,
+   "url": "https://www.arbeitnow.com/jobs/companies/idealo-internet-gmbh/werkstudentin-account-management-kundensupport-berlin-314227",
+   "tags": [
+    "Sales",
+    "college coursework completed"
+   ],
+   "job_types": [
+    "Part-time fixed-term",
+    "student (college)"
+   ],
+   "location": "Berlin",
+   "created_at": 1798561208
+  },
+  {
+   "slug": "junior-marketing-manager-munich-304228",
+   "company_name": "Silvernova GmbH",
+   "title": "Junior Marketing Manager (m/w/d)",
+   "description": "<p><strong>Von 0 auf 1 Mio. € ARR in 1,5 Jahren. Wachse mit uns auf 10 Mio. € ARR.</strong><br></p><p><strong>Über silvernova</strong></p><p>Über 450 Anwaltskanzleien arbeiten bereits mit silvernova. Zu unseren Investoren gehören VCs und Partner renommierter Kanzleien wie YPOG, CMS und Neon.</p><p>Wir bauen einen KI-Associate, der in der Akte des Anwalts denkt. Er unterstützt bei Sachverhaltserfassung, rechtlicher Bewertung und Schriftsatzerstellung und spart Anwälten bis zu 4 Stunden Arbeitszeit am Tag.</p><p><strong>Deine Rolle</strong></p><p>Zur Verstärkung unseres Marketing-Teams suchen wir eine Person, die in der ganzen Breite des B2B-Marketings mitarbeiten will. Du arbeitest eng mit unserem Head of Marketing zusammen und übernimmst von Anfang an eigene Themen. Dabei lernst du, wie Marketing in einem schnell wachsenden Startup funktioniert, und hilfst mit, die Marke silvernova in der Anwaltsbranche bekannt zu machen.</p><p><strong>Was du gestaltest</strong></p><ul><li><p><strong>Content und Social Media:</strong> Du planst und erstellst Beiträge für LinkedIn und weitere Kanäle, schreibst Texte für Blog und Website und arbeitest an Videoformaten mit.</p></li><li><p><strong>Performance Marketing:</strong> Du betreust Kampagnen auf Google, Meta und LinkedIn, wertest die Ergebnisse aus und setzt Optimierungen um.</p></li><li><p><strong>E-Mail und HubSpot:</strong> Du setzt Newsletter, E-Mail-Kampagnen und Landingpages in HubSpot um.</p></li><li><p><strong>Events und Partner:",
+   "remote": false,
+   "url": "https://www.arbeitnow.com/jobs/companies/silvernova-gmbh/junior-marketing-manager-munich-304228",
+   "tags": [
+    "Marketing Manager"
+   ],
+   "job_types": [
+    "Unbefristeter arbeitsvertrag",
+    "berufseinstieg"
+   ],
+   "location": "Munich",
+   "created_at": 1798551068
+  }
+ ],
+ "links": {
+  "first": "https://www.arbeitnow.com/api/job-board-api?page=1",
+  "last": null,
+  "prev": null,
+  "next": null
+ },
+ "meta": {
+  "current_page": 1,
+  "current_page_url": "https://www.arbeitnow.com/api/job-board-api?page=1",
+  "from": 1,
+  "path": "https://www.arbeitnow.com/api/job-board-api",
+  "per_page": 300,
+  "to": 300,
+  "terms": "This is a free public API for jobs, please do not abuse. I would appreciate linking back to the site. By using the API, you agree to the terms of service present on Arbeitnow.com. For commercial use, please get in touch and propose a monthly fee in €. In general, donations are welcome: https://paypal.me/adithyasri",
+  "info": "Jobs are updated every hour and order by the `created_at` timestamp. Use `?page=` to paginate. Read more information here: https://www.arbeitnow.com/blog/job-board-api"
+ }
+}

@@ -136,3 +136,20 @@ def test_ats_requests_use_60s_timeout():
         LeverSource([Company("B", "lever", "b", [])]).fetch(client)
     assert gh.calls[0].request.extensions["timeout"]["read"] == 60.0
     assert lv.calls[0].request.extensions["timeout"]["read"] == 60.0
+
+
+@respx.mock
+def test_ats_skips_malformed_board_and_posting():
+    respx.get(GREENHOUSE_URL.format(token="bad")).mock(return_value=httpx.Response(200, json={"error": "x"}))
+    respx.get(GREENHOUSE_URL.format(token="ok")).mock(
+        return_value=httpx.Response(200, json={"jobs": [_gh("Software Intern", "Berlin, Germany", 1)]})
+    )
+    bad_ts = {**_lv("Software Intern", "Berlin, Germany", 1), "createdAt": 10**20}
+    respx.get(LEVER_URL.format(token="b")).mock(
+        return_value=httpx.Response(200, json=[bad_ts, _lv("Software Intern", "Berlin, Germany", 2)])
+    )
+    with make_client() as client:
+        g = GreenhouseSource([Company("Bad", "greenhouse", "bad", []), Company("Ok", "greenhouse", "ok", [])]).fetch(client)
+        lev = LeverSource([Company("B", "lever", "b", [])]).fetch(client)
+    assert [i.source_id for i in g] == ["ok:1"]
+    assert [i.source_id for i in lev] == ["b:2"]

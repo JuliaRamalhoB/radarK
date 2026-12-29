@@ -74,14 +74,15 @@ class _BoardSource:
             try:
                 payload = get_json(client, self.url_template.format(token=company.token), timeout=BOARD_TIMEOUT)
                 raws = self._items(payload)
-            except (SourceError, AttributeError, TypeError) as e:
+            except (SourceError, KeyError, ValueError, AttributeError, TypeError) as e:
                 failed += 1
                 log.warning("%s board %s skipped: %s", self.name, company.token, e)
                 continue
             for raw in raws:
                 try:
                     opp = self._map(company, raw)
-                except (KeyError, TypeError, ValueError, AttributeError):
+                except (KeyError, TypeError, ValueError, AttributeError, OverflowError, OSError) as e:
+                    log.debug("%s: skipped malformed posting from %s: %r", self.name, company.token, e)
                     continue
                 if opp:
                     out.append(opp)

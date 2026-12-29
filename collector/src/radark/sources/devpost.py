@@ -90,7 +90,7 @@ class DevpostSource:
     def _map(self, raw: dict) -> Opportunity | None:
         if raw.get("invite_only"):
             return None
-        location = raw["displayed_location"]["location"]
+        location = (raw["displayed_location"]["location"] or "").strip()
         online_mode = _online_mode(location)
         if online_mode is None and not (is_europe_or_worldwide(location) or guess_country(location)):
             return None
@@ -112,9 +112,9 @@ class DevpostSource:
             organization=org,
             description=description,
             url=raw["url"],
-            location=location,
+            location=location or None,
             country=guess_country(location),
-            mode=online_mode or Mode.onsite,
+            mode=online_mode or (Mode.onsite if location else Mode.unknown),
             level=Level.unknown,
             tags=tags,
             starts_at=starts_at,

@@ -19,7 +19,7 @@ class RemotiveSource:
         for raw in payload.get("jobs", []):
             try:
                 opp = self._map(raw)
-            except (KeyError, TypeError, ValueError):
+            except (KeyError, TypeError, ValueError, AttributeError):
                 continue
             if opp:
                 out.append(opp)

@@ -153,3 +153,14 @@ def test_ats_skips_malformed_board_and_posting():
         lev = LeverSource([Company("B", "lever", "b", [])]).fetch(client)
     assert [i.source_id for i in g] == ["ok:1"]
     assert [i.source_id for i in lev] == ["b:2"]
+
+
+@respx.mock
+def test_lever_remote_with_non_european_country_code_is_kept():
+    lv = [{**_lv("Software Intern", "Remote", 1), "country": "US"},
+          {**_lv("Software Intern", "Denver, CO", 2), "country": "US"}]
+    respx.get(LEVER_URL.format(token="b")).mock(return_value=httpx.Response(200, json=lv))
+    with make_client() as client:
+        lev = LeverSource([Company("B", "lever", "b", [])]).fetch(client)
+    assert [i.source_id for i in lev] == ["b:1"]
+    assert lev[0].mode == Mode.remote

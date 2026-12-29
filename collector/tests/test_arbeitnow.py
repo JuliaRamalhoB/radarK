@@ -102,3 +102,22 @@ def test_arbeitnow_skips_malformed_and_null_description():
         items = ArbeitnowSource().fetch(client)
     assert [i.source_id for i in items] == ["null-desc"]
     assert items[0].description == ""
+
+
+@pytest.mark.parametrize("value,expected", [
+    ("-5", 0.0), ("nan", 2), ("inf", 2), ("-inf", 2), ("3", 3.0), ("999", http.MAX_RETRY_AFTER), ("soon", 2),
+])
+def test_retry_after_clamps_and_ignores_non_finite(value, expected):
+    resp = httpx.Response(429, headers={"Retry-After": value})
+    assert http._retry_after(resp, 2) == expected
+
+
+@respx.mock
+def test_get_json_negative_retry_after_does_not_crash(monkeypatch):
+    slept = []
+    monkeypatch.setattr(http.time, "sleep", slept.append)
+    respx.get(URL).mock(side_effect=[httpx.Response(503, headers={"Retry-After": "-1"}),
+                                     httpx.Response(200, json={"ok": 1})])
+    with make_client() as client:
+        assert get_json(client, URL) == {"ok": 1}
+    assert slept == [0.0]

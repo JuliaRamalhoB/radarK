@@ -58,3 +58,10 @@ def test_remotive_skips_malformed_and_null_description():
     assert [i.source_id for i in items] == ["1"]
     assert items[0].description == ""
     assert items[0].salary is None
+
+
+@respx.mock
+def test_remotive_skips_non_dict_items():
+    good = next(x for x in FIXTURE["jobs"] if x["title"] == "Software Engineering Intern")
+    items = fetch({"jobs": ["oops", 42, None, good]})
+    assert [i.title for i in items] == ["Software Engineering Intern"]

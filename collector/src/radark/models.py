@@ -3,7 +3,7 @@ from enum import StrEnum
 
 from pydantic import BaseModel
 
-from radark.text import content_hash
+from radark.text import content_hash, strip_control
 
 MAX_DESCRIPTION = 20000
 
@@ -57,7 +57,10 @@ class Opportunity(BaseModel):
     @classmethod
     def build(cls, **fields) -> "Opportunity":
         fields["id"] = f"{fields['source']}:{fields['source_id']}"
-        fields["description"] = (fields.get("description") or "")[:MAX_DESCRIPTION]
+        for name in ("title", "organization", "location"):
+            if name in fields:
+                fields[name] = strip_control(fields[name])
+        fields["description"] = (strip_control(fields.get("description")) or "")[:MAX_DESCRIPTION]
         fields["content_hash"] = content_hash(
             fields["title"], fields.get("organization"), fields.get("location")
         )

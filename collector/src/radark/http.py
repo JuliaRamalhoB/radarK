@@ -1,3 +1,4 @@
+import math
 import time
 from typing import Any
 
@@ -24,9 +25,11 @@ def _retry_after(resp: httpx.Response, default: float) -> float:
     value = resp.headers.get("Retry-After")
     if value:
         try:
-            return min(float(value), MAX_RETRY_AFTER)
+            seconds = float(value)
         except ValueError:
-            pass
+            return default
+        if math.isfinite(seconds):
+            return min(max(seconds, 0.0), MAX_RETRY_AFTER)
     return default
 
 

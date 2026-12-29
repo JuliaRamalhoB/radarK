@@ -149,3 +149,10 @@ def _raw(location):
 def test_devpost_online_modes(loc, mode):
     opp = DevpostSource()._map(_raw(loc))
     assert (opp.mode if opp else None) == mode
+
+
+@pytest.mark.parametrize("loc", ["", "  ", None])
+def test_devpost_empty_location_is_unknown_mode(loc):
+    opp = DevpostSource()._map(_raw(loc))
+    assert opp.mode == Mode.unknown
+    assert opp.location is None

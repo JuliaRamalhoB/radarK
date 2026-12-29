@@ -26,7 +26,7 @@ _SENIOR = re.compile(
     r"\b(?:senior|sr|lead|principal|staff|head of|director|manager|vp|chief|architect)\b"
 )
 _ENTRY = re.compile(
-    r"\b(?:junior|jr|graduate|entry[- ]level|new grad|associate|apprentice|ausbildung|"
+    r"\b(?:junior|jr|graduate|entry[- ]level|new grad|apprentice|ausbildung|"
     r"einsteiger|absolvent)\b"
 )
 _JOB_TYPE_INTERN = re.compile(r"\b(?:internship|working student)\b")
@@ -148,7 +148,7 @@ _STRONG_RE = re.compile(r"\b(?:worldwide|anywhere|global|europe|emea|eu|cet|cest
 _REMOTE_RE = re.compile(r"\b(?:remote|online)\b")
 # US state codes only count when uppercase after a comma (", NY") and are not also a European ISO code
 _EU_ISO = set(
-    "al ad at ba be bg by ch cy cz de dk ee es fi fr gb ie is it li lt lu lv md me mk mt nl no pl pt "
+    "ad at ba be bg by ch cy cz de dk ee es fi fr gb ie is it li lt lu lv mk nl no pl pt "
     "ro rs se si sk ua uk xk".split()
 )
 _US_STATES = [

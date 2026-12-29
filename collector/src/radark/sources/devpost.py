@@ -46,6 +46,17 @@ def parse_devpost_dates(s: str | None) -> tuple[datetime | None, datetime | None
         return None, None
 
 
+_ONLINE_FILLER = re.compile(r"\b(?:online|virtual|global|worldwide|remote|hybrid|tbc|tba)\b")
+
+
+def _online_mode(location: str) -> Mode | None:
+    """remote if only online words, hybrid if online plus a physical place, None if no online."""
+    low = location.lower()
+    if not re.search(r"\bonline\b", low):
+        return None
+    return Mode.hybrid if re.search(r"[a-z]", _ONLINE_FILLER.sub(" ", low)) else Mode.remote
+
+
 class DevpostSource:
     name = "devpost"
     max_pages: int = 25
@@ -80,8 +91,8 @@ class DevpostSource:
         if raw.get("invite_only"):
             return None
         location = raw["displayed_location"]["location"]
-        online = location == "Online"
-        if not online and not (is_europe_or_worldwide(location) or guess_country(location)):
+        online_mode = _online_mode(location)
+        if online_mode is None and not (is_europe_or_worldwide(location) or guess_country(location)):
             return None
         title = raw["title"]
         org = raw.get("organization_name")
@@ -103,7 +114,7 @@ class DevpostSource:
             url=raw["url"],
             location=location,
             country=guess_country(location),
-            mode=Mode.remote if online else Mode.onsite,
+            mode=online_mode or Mode.onsite,
             level=Level.unknown,
             tags=tags,
             starts_at=starts_at,

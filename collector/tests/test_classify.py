@@ -100,3 +100,15 @@ def test_mixed_region_lists_count_as_europe():
 def test_iso_codes_vs_us_states(loc, country, ok):
     assert is_europe_or_worldwide(loc) is ok
     assert guess_country(loc) == country
+
+
+def test_associate_is_not_entry_level():
+    assert classify_level("Associate Counsel") == Level.unknown
+    assert classify_level("Associate Clinical Oncology Specialist") == Level.unknown
+    assert classify_level("Junior Associate") == Level.entry
+
+
+def test_us_state_codes_that_are_also_iso_codes():
+    assert is_europe_or_worldwide("Billings, MT") is False
+    assert is_europe_or_worldwide("Baltimore, MD") is False
+    assert is_europe_or_worldwide("Berlin, DE") is True

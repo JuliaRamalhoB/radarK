@@ -127,3 +127,25 @@ def test_devpost_skips_malformed():
     no_loc = {**good, "id": 7, "displayed_location": None}
     items = fetch({"hackathons": [no_id, no_loc], "meta": {"total_count": 2, "per_page": 9}})
     assert items == []
+
+
+def _raw(location):
+    return {
+        "id": 1, "title": "T", "url": "https://x.devpost.com/",
+        "displayed_location": {"location": location},
+        "submission_period_dates": "", "organization_name": "Org", "themes": [],
+    }
+
+
+@pytest.mark.parametrize("loc,mode", [
+    ("Online", Mode.remote),
+    ("Global Online virtual online", Mode.remote),
+    ("Santa Clara Convention Center + Online", Mode.hybrid),
+    ("Hybrid: Las Vegas + Online (TBC)", Mode.hybrid),
+    ("DigiPen Redmond + Online (hybrid)", Mode.hybrid),
+    ("Berlin, Germany", Mode.onsite),
+    ("San Francisco, CA", None),
+])
+def test_devpost_online_modes(loc, mode):
+    opp = DevpostSource()._map(_raw(loc))
+    assert (opp.mode if opp else None) == mode

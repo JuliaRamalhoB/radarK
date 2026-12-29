@@ -62,7 +62,7 @@ def test_greenhouse_maps_and_filters():
     assert not any("Senior" in i.title for i in items)
     assert all(i.source == "greenhouse" and i.source_id.startswith("gitlab:") for i in items)
     assert all("<" not in i.description and "&lt;" not in i.description for i in items)
-    raw = next(j for j in GH["jobs"] if j["title"].startswith("Associate Backend"))
+    raw = next(j for j in GH["jobs"] if j["title"].startswith("Junior Backend"))
     item = next(i for i in items if i.source_id == f"gitlab:{raw['id']}")
     assert item.url == raw["absolute_url"]
     assert item.location == "Remote, United Kingdom"

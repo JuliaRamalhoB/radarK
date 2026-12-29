@@ -10,12 +10,13 @@ import httpx
 
 from radark.classify import classify_level, detect_mode, guess_country, is_europe_or_worldwide
 from radark.http import SourceError, get_json
-from radark.models import Kind, Level, Mode, Opportunity
+from radark.models import Kind, Level, Opportunity
 from radark.text import html_to_text
 
 log = logging.getLogger(__name__)
 
 GREENHOUSE_URL = "https://boards-api.greenhouse.io/v1/boards/{token}/jobs?content=true"
+BOARD_TIMEOUT = 60.0  # large Lever boards exceed the default 20s
 LEVER_URL = "https://api.lever.co/v0/postings/{token}?mode=json"
 
 
@@ -45,10 +46,10 @@ def _parse_iso(value: str | None) -> datetime | None:
     return dt if dt.tzinfo else dt.replace(tzinfo=UTC)
 
 
-def _wanted(level: Level, mode: Mode, location: str | None) -> bool:
+def _wanted(level: Level, location: str | None) -> bool:
     if level not in (Level.internship, Level.entry):
         return False
-    return mode == Mode.remote or is_europe_or_worldwide(location)
+    return is_europe_or_worldwide(location)
 
 
 class _BoardSource:
@@ -71,7 +72,7 @@ class _BoardSource:
             if i:
                 time.sleep(1)
             try:
-                payload = get_json(client, self.url_template.format(token=company.token))
+                payload = get_json(client, self.url_template.format(token=company.token), timeout=BOARD_TIMEOUT)
                 raws = self._items(payload)
             except (SourceError, AttributeError, TypeError) as e:
                 failed += 1
@@ -106,7 +107,7 @@ class GreenhouseSource(_BoardSource):
         level = classify_level(title, description)
         location = (raw.get("location") or {}).get("name")
         mode = detect_mode(None, location)
-        if not _wanted(level, mode, location):
+        if not _wanted(level, location):
             return None
         return Opportunity.build(
             source=self.name,
@@ -145,7 +146,7 @@ class LeverSource(_BoardSource):
         level = classify_level(title, description, [commitment] if commitment else None)
         location = cats.get("location")
         mode = detect_mode(None, location, raw.get("workplaceType"))
-        if not _wanted(level, mode, location):
+        if not _wanted(level, location):
             return None
         created = raw.get("createdAt")
         team = cats.get("team")

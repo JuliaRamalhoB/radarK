@@ -30,12 +30,15 @@ def _retry_after(resp: httpx.Response, default: float) -> float:
     return default
 
 
-def get_json(client: httpx.Client, url: str, params: dict | None = None) -> Any:
+def get_json(
+    client: httpx.Client, url: str, params: dict | None = None, timeout: float | None = None
+) -> Any:
     last = "unknown error"
     for attempt in range(len(BACKOFFS) + 1):
         delay = BACKOFFS[attempt] if attempt < len(BACKOFFS) else None
         try:
-            resp = client.get(url, params=params)
+            kwargs = {} if timeout is None else {"timeout": timeout}
+            resp = client.get(url, params=params, **kwargs)
         except httpx.TimeoutException as e:
             last = f"timeout: {e}"
         except httpx.TransportError as e:

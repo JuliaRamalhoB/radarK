@@ -100,3 +100,39 @@ def test_ats_raises_when_all_boards_fail():
             GreenhouseSource([Company("A", "greenhouse", "a", [])]).fetch(client)
         with pytest.raises(SourceError):
             LeverSource([Company("B", "lever", "b", [])]).fetch(client)
+
+
+def _gh(title, loc, i):
+    return {"id": i, "title": title, "absolute_url": f"https://x/{i}", "location": {"name": loc},
+            "content": "", "departments": [], "company_name": "X"}
+
+
+def _lv(title, loc, i):
+    return {"id": str(i), "text": title, "hostedUrl": f"https://x/{i}", "categories": {"location": loc, "commitment": "Internship"},
+            "descriptionPlain": "", "additionalPlain": "", "createdAt": 1778068078850}
+
+
+@respx.mock
+def test_ats_keeps_only_europe_or_worldwide():
+    gh = {"jobs": [_gh("Junior Engineer", "Remote, United States", 1), _gh("Junior Engineer", "Remote", 2),
+                   _gh("Software Intern", "Berlin, Germany", 3)]}
+    lv = [_lv("Software Intern", "Remote, United States", 1), _lv("Software Intern", "Remote", 2),
+          _lv("Software Intern", "Berlin, Germany", 3)]
+    respx.get(GREENHOUSE_URL.format(token="a")).mock(return_value=httpx.Response(200, json=gh))
+    respx.get(LEVER_URL.format(token="b")).mock(return_value=httpx.Response(200, json=lv))
+    with make_client() as client:
+        g = GreenhouseSource([Company("A", "greenhouse", "a", [])]).fetch(client)
+        lev = LeverSource([Company("B", "lever", "b", [])]).fetch(client)
+    assert sorted(i.source_id for i in g) == ["a:2", "a:3"]
+    assert sorted(i.source_id for i in lev) == ["b:2", "b:3"]
+
+
+@respx.mock
+def test_ats_requests_use_60s_timeout():
+    gh = respx.get(GREENHOUSE_URL.format(token="a")).mock(return_value=httpx.Response(200, json={"jobs": []}))
+    lv = respx.get(LEVER_URL.format(token="b")).mock(return_value=httpx.Response(200, json=[]))
+    with make_client() as client:
+        GreenhouseSource([Company("A", "greenhouse", "a", [])]).fetch(client)
+        LeverSource([Company("B", "lever", "b", [])]).fetch(client)
+    assert gh.calls[0].request.extensions["timeout"]["read"] == 60.0
+    assert lv.calls[0].request.extensions["timeout"]["read"] == 60.0

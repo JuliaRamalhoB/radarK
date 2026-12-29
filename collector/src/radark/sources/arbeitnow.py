@@ -27,14 +27,17 @@ class ArbeitnowSource:
                 time.sleep(1)
             payload = get_json(client, url)
             for raw in payload.get("data", []):
-                opp = self._map(raw)
+                try:
+                    opp = self._map(raw)
+                except (KeyError, TypeError, ValueError):
+                    continue
                 if opp:
                     out.append(opp)
             url = (payload.get("links") or {}).get("next")
         return out
 
     def _map(self, raw: dict) -> Opportunity | None:
-        description = html_to_text(raw.get("description", ""))
+        description = html_to_text(raw.get("description") or "")
         job_types = raw.get("job_types") or []
         location = raw.get("location")
         level = classify_level(raw["title"], description, job_types)

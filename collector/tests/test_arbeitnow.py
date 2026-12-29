@@ -79,3 +79,26 @@ def test_get_json_retries_timeouts():
     with make_client() as client, pytest.raises(SourceError):
         get_json(client, URL)
     assert route.call_count == 3
+
+
+@respx.mock
+def test_arbeitnow_no_replacement_chars():
+    respx.get(URL).mock(return_value=httpx.Response(200, json=FIXTURE))
+    with make_client() as client:
+        items = ArbeitnowSource().fetch(client)
+    assert items
+    assert all("\ufffd" not in i.title + i.description + (i.organization or "") for i in items)
+
+
+@respx.mock
+def test_arbeitnow_skips_malformed_and_null_description():
+    good = next(x for x in FIXTURE["data"] if "Internship" in x["title"])
+    no_slug = {k: v for k, v in good.items() if k != "slug"}
+    no_title = {k: v for k, v in good.items() if k != "title"}
+    null_desc = {**good, "slug": "null-desc", "description": None}
+    payload = {**FIXTURE, "data": [no_slug, no_title, null_desc]}
+    respx.get(URL).mock(return_value=httpx.Response(200, json=payload))
+    with make_client() as client:
+        items = ArbeitnowSource().fetch(client)
+    assert [i.source_id for i in items] == ["null-desc"]
+    assert items[0].description == ""

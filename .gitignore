@@ -6,3 +6,6 @@ collector/out/
 .superpowers/
 *.egg-info/
 supabase/.temp/
+web/node_modules/
+web/.next/
+web/.env*.local

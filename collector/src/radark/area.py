@@ -1,6 +1,6 @@
 """Classify an opportunity into areas using a multilingual keyword dictionary.
 
-Evidence order: title + department tags, then the first 500 chars of the
+Evidence order: title alone, then department tags (only when the title is silent), then the first 500 chars of the
 description, then the company area hint, then the "outras" fallback.
 A keyword ending in "*" matches any word starting with it; others match whole words.
 """
@@ -17,6 +17,7 @@ COMPANY_HINTS = {"tecnologia": "tecnologia", "biotecnologia": "ciencias_vida"}
 
 KEYWORDS: dict[str, tuple[str, ...]] = {
     "tecnologia": (
+        "sap", "sicherheit*", "informationssicherheit", "information security", "it security", "infosec", "fintech*",
         "software", "developer*", "programm*", "programador*", "entwickler*", "développeur*",
         "desarrollador*", "ontwikkelaar*", "sviluppator*", "frontend", "front-end", "backend",
         "back-end", "fullstack", "full-stack", "devops", "sre", "cloud", "data scien*",
@@ -30,6 +31,7 @@ KEYWORDS: dict[str, tuple[str, ...]] = {
         "developer", "coding", "hardware", "firmware", "embedded", "iot", "game dev*", "ux engineer*",
     ),
     "ciencias_vida": (
+        "lab", "labs", "assay*", "laborant*", "labortechnik*", "biologie", "chemistry lab*", "wet lab", "bioanalytic*", "bioprocess*", "chromatograph*", "sequencing", "pcr", "elisa", "cell culture", "zellkultur*", "fermentation", "oncolog*", "immuno*",
         "biolog*", "biotech*", "biotecnolog*", "biochem*", "bioquímica", "bioquimica",
         "biochimie", "molecular", "genetic*", "genomic*", "genética", "genetica", "génétique",
         "genetik", "protein*", "proteína*", "proteine*", "cell", "cells", "celular*", "zelle*",
@@ -52,6 +54,7 @@ KEYWORDS: dict[str, tuple[str, ...]] = {
         "construction", "construção", 
     ),
     "negocios": (
+        "beratung", "berater*", "strategist*", "customer success", "fintech*", "finteck",
         "finance", "financial", "finanças", "financeiro*", "finanz*", "finanzas", "financier*",
         "accounting", "accountant*", "contabil*", "contabilidade", "buchhaltung", "comptabilité",
         "contabilidad", "boekhoud*", "controlling", "controller", "audit*", "tax", "steuer*",
@@ -78,8 +81,8 @@ KEYWORDS: dict[str, tuple[str, ...]] = {
     ),
     "direito": (
         "legal", "law", "lawyer*", "attorney*", "paralegal*", "counsel", "compliance",
-        "direito", "advogad*", "jurídic*", "juridic*", "jurist*", "recht*", "rechtsanwalt*",
-        "anwalt*", "jurist", "juridique", "droit", "avocat*", "derecho", "abogad*", "jurídico",
+        "direito", "advogad*", "jurídic*", "juridic*", "jurist*", "rechtsanwalt*",
+        "anwalt*", "juridique", "droit", "avocat*", "derecho", "abogad*", "jurídico",
         "recht", "advocaat*", "diritto", "avvocat*", "legislation", "regulatory", "contracts",
         "contratos", "intellectual property", "propriedade intelectual", "patent*",
         "patente*", "privacy", "privacidade", "datenschutz", "data protection", "gdpr",
@@ -90,13 +93,14 @@ KEYWORDS: dict[str, tuple[str, ...]] = {
         "diseño", "diseñador*", "conception", "ilustra*", "illustrat*", 
         "creative", "criativ*", "kreativ*", "créatif*", "creativ*", "art director*",
         "animation", "animação", "animação", "visual*", "typograph*", "fotograf*",
-        "photograph*", "architect*", "arquitet*", "architekt*", "arquitect*",
+        "photograph*", "arquitet*", "architekt*", "arquitect*",
     ),
     "saude": (
+        "nurse*", "nursing", "clinical research", "clinical trial*", "klinische*",
         "health", "healthcare", "saúde", "saude", "gesundheit*", "santé", "salud", "salute",
         "gezondheid*", "clinical", "clínic*", "clinic*", "klinisch*", "clinique*", "medical",
         "medicine", "medicina", "médic*", "medizin*", "médecin*", "médical*", "medic*",
-        "nurs*", "enfermagem", "enfermería", "pflege*", "infirmier*", "patient*", "paciente*",
+        "enfermagem", "enfermería", "pflege*", "infirmier*", "patient*", "paciente*",
         "hospital*", "krankenhaus", "hôpital", "therap*", "terapia", "psycholog*", "psicolog*",
         "psychologie", "nutrition*", "nutrição", "ernährung", "dental", "odontolog*", "dentist*",
         "physio*", "fisioterapia", "public health", "saúde pública", "epidemiolog*", "medtech",
@@ -112,7 +116,7 @@ KEYWORDS: dict[str, tuple[str, ...]] = {
         "natural science*", "ciências naturais", "naturwissenschaft*", "environmental",
         "ambiental", "umwelt*", "environnement", "climate", "clima", "klima*", "climat",
         "meteorolog*", "oceanograph*", "physicien*", "mathematician*", "matemático*",
-        "research scientist*", "scientist*", "cientista*", "wissenschaftler*",
+        "cientista*", "wissenschaftler*",
     ),
     "educacao_social": (
         "education", "educação", "educacao", "educación", "bildung*", "éducation", "onderwijs",
@@ -151,7 +155,9 @@ def _match(text: str) -> list[str]:
 def classify_areas(title: str, tags: list[str], description: str = "") -> list[str]:
     hints = [COMPANY_HINTS[t.strip().lower()] for t in tags if t.strip().lower() in COMPANY_HINTS]
     other_tags = [t for t in tags if t.strip().lower() not in COMPANY_HINTS]
-    found = _match(" ; ".join([title or "", *other_tags]))
+    found = _match(title or "")
+    if not found:
+        found = _match(" ; ".join(other_tags))
     if not found:
         found = _match((description or "")[:DESCRIPTION_CHARS])
     if not found:

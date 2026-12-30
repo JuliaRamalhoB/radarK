@@ -70,3 +70,47 @@ def test_build_keeps_explicit_areas():
     o = Opportunity.build(source="s", source_id="1", kind="internship",
                           title="UX Design Intern", url="https://x.example/1", areas=["saude"])
     assert o.areas == ["saude"]
+
+
+def test_recruiting_tag_does_not_add_areas():
+    assert classify_areas("Software Engineering Intern (2027 Start) - Belgrade",
+                          ["tecnologia", "University Recruiting - Engineering"]) == ["tecnologia"]
+
+
+def test_strategist_is_not_design():
+    assert "design" not in classify_areas("Deployment Strategist, Internship", ["tecnologia", "Echo"])
+
+
+def test_information_security_is_tech():
+    assert classify_areas("Informationssicherheit - Junior (m/w/d)", ["Remote", "IT Security"]) == ["tecnologia"]
+
+
+def test_sap_consulting():
+    got = classify_areas("Werkstudent - SAP Beratung (m/w/d)", ["Operate", "Mid", "fulltime permanent"])
+    assert set(got) <= {"negocios", "tecnologia"} and got
+
+
+def test_customer_success_not_law():
+    assert "direito" not in classify_areas("Junior Technical Customer Success", ["Others", "Full Time"])
+
+
+def test_fintech_event():
+    got = classify_areas("NUS FinTech Summit 2027", ["Fintech"])
+    assert got and "outras" not in got
+
+
+def test_tags_only_when_title_silent():
+    assert classify_areas("Intern", ["Legal"]) == ["direito"]
+
+
+def test_scientist_and_architect_not_other_areas():
+    assert classify_areas("Data Scientist Intern", []) == ["tecnologia"]
+    assert "ciencias_exatas" not in classify_areas("ML Research Scientist", [])
+    assert classify_areas("Cloud Solutions Architect", ["tecnologia"]) == ["tecnologia"]
+
+
+def test_biotech_lab_postings():
+    for title in ["Laborant (m/w/d)", "Assay Development Intern", "Cell Culture Intern",
+                  "Molecular Biology Intern", "Bioinformatics Intern", "Biologie Praktikum"]:
+        assert "ciencias_vida" in classify_areas(title, ["biotecnologia"]), title
+    assert "ciencias_vida" in classify_areas("Chemistry Lab Intern", [])

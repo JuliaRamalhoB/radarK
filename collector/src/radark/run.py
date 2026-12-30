@@ -12,8 +12,6 @@ from radark.http import make_client
 from radark.sources.arbeitnow import ArbeitnowSource
 from radark.sources.ats import GreenhouseSource, LeverSource, load_companies
 from radark.sources.base import Source
-from radark.sources.devpost import DevpostSource
-from radark.sources.remotive import RemotiveSource
 from radark.store import JsonStore, Store, SupabaseStore, dedupe
 
 log = logging.getLogger("radark")
@@ -22,7 +20,7 @@ COLLECTOR_DIR = Path(__file__).resolve().parents[2]
 DEFAULT_COMPANIES = COLLECTOR_DIR / "config" / "companies.toml"
 DEFAULT_OUT = COLLECTOR_DIR / "out" / "opportunities.json"
 # Direct sources first so dedupe keeps the original over aggregator copies.
-SOURCE_ORDER = ["devpost", "greenhouse", "lever", "arbeitnow", "remotive"]
+SOURCE_ORDER = ["greenhouse", "lever", "arbeitnow"]
 STALE_AFTER = timedelta(days=3)
 
 
@@ -37,11 +35,9 @@ class RunReport:
 def build_sources(names: list[str], companies_path: Path) -> list[Source]:
     companies = load_companies(companies_path)
     factories = {
-        "devpost": lambda: DevpostSource(),
         "greenhouse": lambda: GreenhouseSource([c for c in companies if c.ats == "greenhouse"]),
         "lever": lambda: LeverSource([c for c in companies if c.ats == "lever"]),
         "arbeitnow": lambda: ArbeitnowSource(),
-        "remotive": lambda: RemotiveSource(),
     }
     return [factories[n]() for n in SOURCE_ORDER if n in names]
 

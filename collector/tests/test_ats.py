@@ -1,4 +1,5 @@
 import json
+import runpy
 from pathlib import Path
 
 import httpx
@@ -44,7 +45,7 @@ def test_load_companies(tmp_path):
 
 
 def test_shipped_companies_file_is_valid():
-    cs = load_companies(Path(__file__).parents[1] / "config" / "companies.toml")
+    cs = load_companies(Path(__file__).parents[1] / "config" / "companies.toml", strict=True)
     assert len(cs) >= 30
     assert {c.ats for c in cs} == {"greenhouse", "lever"}
     assert sum("ciencias_vida" in c.areas for c in cs) >= 10
@@ -66,13 +67,51 @@ def test_load_companies_accepts_registered_ats(tmp_path, ats):
 
 def test_load_companies_rejects_unknown_ats(tmp_path):
     with pytest.raises(ValueError, match="Acme.*unknown ats 'workday'"):
-        load_companies(_toml(tmp_path, ats="workday"))
+        load_companies(_toml(tmp_path, ats="workday"), strict=True)
 
 
 @pytest.mark.parametrize("area", ["ciencias", "biotecnologia"])
 def test_load_companies_rejects_unknown_area(tmp_path, area):
     with pytest.raises(ValueError, match=f"Acme.*unknown area.*{area}"):
-        load_companies(_toml(tmp_path, area=area))
+        load_companies(_toml(tmp_path, area=area), strict=True)
+
+
+BAD_ENTRIES = {
+    "unknown ats": 'name = "Bad"\nats = "workday"\ntoken = "bad"\nareas = ["tecnologia"]',
+    "unknown area": 'name = "Bad"\nats = "lever"\ntoken = "bad"\nareas = ["ciencias"]',
+    "missing key": 'name = "Bad"\nats = "lever"',
+    "areas not a list": 'name = "Bad"\nats = "lever"\ntoken = "bad"\nareas = 5',
+}
+GOOD_ENTRY = 'name = "Good"\nats = "lever"\ntoken = "good"\nareas = ["direito"]'
+
+
+def _with_bad_entry(path, bad):
+    path.write_text(f"[[company]]\n{BAD_ENTRIES[bad]}\n\n[[company]]\n{GOOD_ENTRY}\n", encoding="utf-8")
+    return path
+
+
+@pytest.mark.parametrize("bad", BAD_ENTRIES)
+def test_load_companies_skips_bad_entry_with_warning(tmp_path, caplog, bad):
+    cs = load_companies(_with_bad_entry(tmp_path / "c.toml", bad))
+    assert [c.name for c in cs] == ["Good"]
+    assert "Bad" in caplog.text
+
+
+@pytest.mark.parametrize("bad", BAD_ENTRIES)
+def test_load_companies_strict_raises_on_bad_entry(tmp_path, bad):
+    with pytest.raises(ValueError, match="Bad"):
+        load_companies(_with_bad_entry(tmp_path / "c.toml", bad), strict=True)
+
+
+@pytest.mark.parametrize("bad", BAD_ENTRIES)
+def test_check_companies_fails_on_bad_entry(tmp_path, monkeypatch, capsys, bad):
+    script = Path(__file__).parents[1] / "scripts" / "check_companies.py"
+    main = runpy.run_path(str(script))["main"]
+    (tmp_path / "config").mkdir()
+    _with_bad_entry(tmp_path / "config" / "companies.toml", bad)
+    monkeypatch.setitem(main.__globals__, "ROOT", tmp_path)
+    assert main() == 1
+    assert "Bad" in capsys.readouterr().out
 
 
 def test_board_urls():

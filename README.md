@@ -1,21 +1,19 @@
 # RadarK
 
-O RadarK junta, num só lugar, estágios, vagas de nível inicial e hackathons de várias fontes abertas. Cada oportunidade guarda o link para a publicação original ("Ver vaga e candidatar-se"). Custo zero: só usa serviços gratuitos.
+O RadarK junta, num só lugar, estágios e vagas de nível inicial de várias fontes abertas. Cada oportunidade guarda o link para a publicação original ("Ver vaga e candidatar-se"). Custo zero: só usa serviços gratuitos.
 
 ## O que já funciona (fase 1)
 
 Um coletor em Python que corre de 6 em 6 horas e guarda tudo numa base de dados Supabase. Fontes:
 
-- Devpost (hackathons)
 - Greenhouse e Lever (quadros públicos de 48 empresas, lista em `collector/config/companies.toml`)
 - Arbeitnow
-- Remotive
 
-Cada vaga indica se é **remunerada, não remunerada ou desconhecida** (com o valor, quando o anúncio o diz). Hackathons mostram o prêmio.
+Cada vaga indica se é **remunerada, não remunerada ou desconhecida** (com o valor, quando o anúncio o diz).
 
 **Áreas:** cada oportunidade recebe automaticamente uma ou mais áreas (Tecnologia, Direito, Saúde, Design e outras, 11 no total), e no site você escolhe as áreas que quer ver no filtro **Área**.
 
-Só ficam vagas de estágio ou nível inicial. Hackathons ficam sempre. Vagas remotas do mundo todo e presenciais na Europa. O site (com o globo a girar, em preto, off-white e azul) é a fase 2, descrita abaixo.
+Só ficam vagas de estágio ou nível inicial. Neste momento não há nenhuma fonte de hackathons (ver `docs/fontes.md`). Vagas remotas do mundo todo e presenciais na Europa. O site (com o globo a girar, em preto, off-white e azul) é a fase 2, descrita abaixo.
 
 ## Como rodar localmente (Windows)
 

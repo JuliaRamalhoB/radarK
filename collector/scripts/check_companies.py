@@ -29,7 +29,11 @@ def count_postings(ats: str, resp: httpx.Response) -> int:
 
 
 def main() -> int:
-    companies = load_companies(ROOT / "config" / "companies.toml")
+    try:
+        companies = load_companies(ROOT / "config" / "companies.toml", strict=True)
+    except ValueError as e:  # also covers a file that is not valid TOML
+        print(f"invalid companies.toml: {e}")
+        return 1
     bad = 0
     with make_client() as client:
         for c in companies:

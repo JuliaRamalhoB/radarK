@@ -40,27 +40,30 @@ class Company:
     areas: list[str]
 
 
-def load_companies(path: Path) -> list[Company]:
+def load_companies(path: Path, strict: bool = False) -> list[Company]:
+    """Read the board list. An invalid entry is skipped with a warning, or raises ValueError if strict."""
     data = tomllib.loads(Path(path).read_text(encoding="utf-8"))
-    companies = [
-        Company(c["name"], c["ats"], c["token"], list(c.get("areas", [])))
-        for c in data.get("company", [])
-    ]
-    for company in companies:
-        _validate(company)
+    companies = []
+    for entry in data.get("company", []):
+        try:
+            companies.append(_company(entry))
+        except (KeyError, TypeError, ValueError) as e:
+            name = entry.get("name") if isinstance(entry, dict) else None
+            message = f"company {name or entry!r}: {f'missing key {e}' if isinstance(e, KeyError) else e}"
+            if strict:
+                raise ValueError(message) from e
+            log.warning("skipped %s", message)
     return companies
 
 
-def _validate(company: Company) -> None:
+def _company(entry: dict) -> Company:
+    company = Company(entry["name"], entry["ats"], entry["token"], list(entry.get("areas", [])))
     if company.ats not in get_args(Ats):
-        raise ValueError(
-            f"company {company.name!r}: unknown ats {company.ats!r} (expected one of {', '.join(get_args(Ats))})"
-        )
+        raise ValueError(f"unknown ats {company.ats!r} (expected one of {', '.join(get_args(Ats))})")
     unknown = [a for a in company.areas if a not in AREAS]
     if unknown:
-        raise ValueError(
-            f"company {company.name!r}: unknown area(s) {', '.join(unknown)} (expected: {', '.join(AREAS)})"
-        )
+        raise ValueError(f"unknown area(s) {', '.join(map(str, unknown))} (expected: {', '.join(AREAS)})")
+    return company
 
 
 def _parse_iso(value: str | None) -> datetime | None:

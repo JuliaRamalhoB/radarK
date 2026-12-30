@@ -32,7 +32,15 @@ describe("buildFeedQuery", () => {
       ["eq", "status", "open"],
       ["in", "kind", ["internship", "job_entry", "research"]],
       ["order", "first_seen_at", { ascending: false }],
+      ["order", "id", { ascending: true }],
       ["range", 0, PAGE_SIZE - 1],
+    ]);
+  });
+  it("orders by id after the main sort so pages stay stable", () => {
+    const orders = run({ sort: "prazo" }).filter((c) => c[0] === "order");
+    expect(orders).toEqual([
+      ["order", "deadline", { ascending: true, nullsFirst: false }],
+      ["order", "id", { ascending: true }],
     ]);
   });
   it("eventos tab, areas, country, paid", () => {
@@ -42,6 +50,10 @@ describe("buildFeedQuery", () => {
     expect(calls).toContainEqual(["eq", "country", "FR"]);
     expect(calls).toContainEqual(["not", "prize", "is", null]);
     expect(calls).toContainEqual(["range", 0, 2 * PAGE_SIZE - 1]);
+  });
+  it("country GB also matches the UK alias", () => {
+    expect(run({ country: "GB" })).toContainEqual(["in", "country", ["GB", "UK"]]);
+    expect(run({ country: "UK" })).toContainEqual(["in", "country", ["GB", "UK"]]);
   });
   it("paid on estagios", () => {
     expect(run({ paidOnly: true })).toContainEqual(["eq", "pay", "paid"]);

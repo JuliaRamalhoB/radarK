@@ -35,7 +35,9 @@ export function buildFeedQuery<Q extends FeedQueryLike>(q: Q, f: Filters): Q {
   else if (f.mode === "presencial") cur = cur.in("mode", ["onsite", "hybrid"]);
   else if (f.mode === "hibrido") cur = cur.eq("mode", "hybrid");
 
-  if (f.country) cur = cur.eq("country", f.country);
+  // o coletor pode gravar o Reino Unido como "GB" ou "UK"
+  if (f.country === "GB" || f.country === "UK") cur = cur.in("country", ["GB", "UK"]);
+  else if (f.country) cur = cur.eq("country", f.country);
 
   if (f.paidOnly) {
     cur = events ? cur.not("prize", "is", null) : cur.eq("pay", "paid");
@@ -48,6 +50,8 @@ export function buildFeedQuery<Q extends FeedQueryLike>(q: Q, f: Filters): Q {
     f.sort === "prazo"
       ? cur.order("deadline", { ascending: true, nullsFirst: false })
       : cur.order("first_seen_at", { ascending: false });
+  // desempate estável: sem ele, "Carregar mais" pode repetir ou saltar linhas
+  cur = cur.order("id", { ascending: true });
 
   cur = cur.range(0, f.page * PAGE_SIZE - 1);
   return cur as Q;

@@ -20,6 +20,28 @@ Registo das fontes que o coletor lê. Todas são sem chave e gratuitas (custo: 0
 
 As empresas lidas no Greenhouse, no Lever, no Ashby e no Personio estão em `collector/config/companies.toml`; `collector/scripts/check_companies.py` confirma que os quadros respondem e quantas vagas cada um tem.
 
+## Cobertura por área
+
+Quadros em `collector/config/companies.toml` em 2026-12-30: 144. Um quadro pode contar em mais de uma área, por isso a soma passa de 144. As vagas são as que o coletor emitiu numa corrida completa (679 no total, incluindo Arbeitnow); a área de cada vaga vem do título, departamento ou descrição, não só da empresa.
+
+| Área | Quadros | Vagas emitidas |
+| --- | ---: | ---: |
+| `tecnologia` | 57 | 211 |
+| `negocios` | 32 | 311 |
+| `ciencias_exatas` | 22 | 20 |
+| `ciencias_vida` | 20 | 18 |
+| `engenharia` | 19 | 26 |
+| `marketing` | 17 | 96 |
+| `design` | 9 | 46 |
+| `direito` | 8 | 67 |
+| `saude` | 7 | 25 |
+| `educacao_social` | 5 | 10 |
+| `outras` | 0 | 7 |
+
+Zonas fracas: `educacao_social` tem só 5 quadros (a maioria das ONG e organizações internacionais não usa estes quatro sistemas); em `design`, só a Zaha Hadid Architects é um ateliê de arquitetura; muitos dos quadros de `ciencias_vida` são de empresas dos EUA, que raramente publicam vagas na Europa; os escritórios de advogados são quase todos alemães (Personio).
+
+Para procurar o quadro de uma empresa: `collector/scripts/find_boards.py "Nome|slug"`. Um resultado só diz que o endereço existe; confirmar sempre que o quadro é mesmo dessa empresa.
+
 ## Desligadas
 
 Regra: nunca usar uma fonte cujos termos ou `robots.txt` proíbam o nosso uso. Não há código destas fontes no coletor (o que existia continua no histórico do git). Verificado em 2026-12-31.

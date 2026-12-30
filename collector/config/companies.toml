@@ -49,7 +49,7 @@ areas = ["tecnologia"]
 name = "Figma"
 ats = "greenhouse"
 token = "figma"
-areas = ["tecnologia"]
+areas = ["tecnologia", "design"]
 
 [[company]]
 name = "Airbnb"
@@ -290,3 +290,606 @@ name = "ZEISS"
 ats = "lever"
 token = "zeiss"
 areas = ["ciencias_vida", "ciencias_exatas"]
+
+# --- Banking, finance, trading and consulting ---
+
+[[company]]
+name = "AlixPartners"
+ats = "greenhouse"
+token = "alixpartners"
+areas = ["negocios"]
+
+[[company]]
+name = "Charles River Associates"
+ats = "greenhouse"
+token = "charlesriverassociates"
+areas = ["negocios"]
+
+[[company]]
+name = "EQT"
+ats = "greenhouse"
+token = "eqtpartners"
+areas = ["negocios"]
+
+[[company]]
+name = "Man Group"
+ats = "greenhouse"
+token = "mangroup"
+areas = ["negocios", "ciencias_exatas"]
+
+[[company]]
+name = "Point72"
+ats = "greenhouse"
+token = "point72"
+areas = ["negocios"]
+
+[[company]]
+name = "Squarepoint"
+ats = "greenhouse"
+token = "squarepointcapital"
+areas = ["negocios", "ciencias_exatas"]
+
+[[company]]
+name = "Qube Research & Technologies"
+ats = "greenhouse"
+token = "quberesearchandtechnologies"
+areas = ["negocios", "ciencias_exatas"]
+
+[[company]]
+name = "DRW"
+ats = "greenhouse"
+token = "drweng"
+areas = ["negocios", "ciencias_exatas"]
+
+[[company]]
+name = "IMC"
+ats = "greenhouse"
+token = "imc"
+areas = ["negocios", "ciencias_exatas"]
+
+[[company]]
+name = "Jane Street"
+ats = "greenhouse"
+token = "janestreet"
+areas = ["negocios", "ciencias_exatas"]
+
+[[company]]
+name = "Jump Trading"
+ats = "greenhouse"
+token = "jumptrading"
+areas = ["negocios", "ciencias_exatas"]
+
+[[company]]
+name = "Hudson River Trading"
+ats = "greenhouse"
+token = "wehrtyou"
+areas = ["negocios", "ciencias_exatas"]
+
+[[company]]
+name = "Tower Research Capital"
+ats = "greenhouse"
+token = "towerresearchcapital"
+areas = ["negocios", "ciencias_exatas"]
+
+[[company]]
+name = "Flow Traders"
+ats = "greenhouse"
+token = "flowtraders"
+areas = ["negocios", "ciencias_exatas"]
+
+[[company]]
+name = "Da Vinci"
+ats = "greenhouse"
+token = "davinciderivatives"
+areas = ["negocios", "ciencias_exatas"]
+
+[[company]]
+name = "Optiver"
+ats = "greenhouse"
+token = "optiverus"
+areas = ["negocios", "ciencias_exatas"]
+
+[[company]]
+name = "Mollie"
+ats = "ashby"
+token = "mollie"
+areas = ["negocios"]
+
+[[company]]
+name = "Moss"
+ats = "ashby"
+token = "moss"
+areas = ["negocios"]
+
+[[company]]
+name = "Raisin"
+ats = "greenhouse"
+token = "raisin"
+areas = ["negocios"]
+
+[[company]]
+name = "Billie"
+ats = "ashby"
+token = "billie"
+areas = ["negocios"]
+
+[[company]]
+name = "Trade Republic"
+ats = "greenhouse"
+token = "traderepublicbank"
+areas = ["negocios"]
+
+[[company]]
+name = "Bitpanda"
+ats = "greenhouse"
+token = "bitpanda"
+areas = ["negocios"]
+
+[[company]]
+name = "SumUp"
+ats = "greenhouse"
+token = "sumup"
+areas = ["negocios"]
+
+# --- Marketing, media, agencies and consumer brands ---
+
+[[company]]
+name = "Ogilvy"
+ats = "greenhouse"
+token = "ogilvy"
+areas = ["marketing"]
+
+[[company]]
+name = "DEPT"
+ats = "greenhouse"
+token = "dept"
+areas = ["marketing", "tecnologia"]
+
+[[company]]
+name = "AKQA"
+ats = "greenhouse"
+token = "akqa"
+areas = ["marketing", "design"]
+
+[[company]]
+name = "Jung von Matt"
+ats = "personio"
+token = "jungvonmatt"
+areas = ["marketing"]
+
+[[company]]
+name = "Scholz & Friends"
+ats = "personio"
+token = "scholz-friends"
+areas = ["marketing"]
+
+[[company]]
+name = "fischerAppelt"
+ats = "personio"
+token = "fischerappelt"
+areas = ["marketing"]
+
+[[company]]
+name = "Zum goldenen Hirschen"
+ats = "personio"
+token = "hirschen-group"
+areas = ["marketing"]
+
+[[company]]
+name = "achtung!"
+ats = "personio"
+token = "achtung"
+areas = ["marketing"]
+
+[[company]]
+name = "Financial Times"
+ats = "greenhouse"
+token = "financialtimes33"
+areas = ["marketing"]
+
+[[company]]
+name = "HelloFresh"
+ats = "greenhouse"
+token = "hellofresh"
+areas = ["marketing", "negocios"]
+
+[[company]]
+name = "Flix"
+ats = "greenhouse"
+token = "flix"
+areas = ["negocios"]
+
+[[company]]
+name = "Back Market"
+ats = "ashby"
+token = "backmarket"
+areas = ["marketing", "negocios"]
+
+[[company]]
+name = "Catawiki"
+ats = "greenhouse"
+token = "catawiki"
+areas = ["marketing", "negocios"]
+
+[[company]]
+name = "Deliveroo"
+ats = "greenhouse"
+token = "deliveroo"
+areas = ["marketing", "negocios"]
+
+# --- Design and architecture ---
+
+[[company]]
+name = "Design Bridge and Partners"
+ats = "greenhouse"
+token = "designbridge"
+areas = ["design", "marketing"]
+
+[[company]]
+name = "Landor"
+ats = "greenhouse"
+token = "landor"
+areas = ["design", "marketing"]
+
+[[company]]
+name = "Interbrand"
+ats = "greenhouse"
+token = "interbrand"
+areas = ["design", "marketing"]
+
+[[company]]
+name = "Zaha Hadid Architects"
+ats = "personio"
+token = "zha"
+areas = ["design"]
+
+# No European intern/entry posting on 2026-12-30; kept for area coverage.
+[[company]]
+name = "IDEO"
+ats = "greenhouse"
+token = "ideo"
+areas = ["design"]
+
+# --- Law firms and legal tech ---
+
+[[company]]
+name = "YPOG"
+ats = "personio"
+token = "ypog-law"
+areas = ["direito"]
+
+[[company]]
+name = "ARQIS"
+ats = "personio"
+token = "arqis"
+areas = ["direito"]
+
+[[company]]
+name = "Lutz Abel"
+ats = "personio"
+token = "lutzabel"
+areas = ["direito"]
+
+[[company]]
+name = "Lupp + Partner"
+ats = "personio"
+token = "lupp-partner"
+areas = ["direito"]
+
+[[company]]
+name = "Fieldfisher"
+ats = "personio"
+token = "fieldfisher"
+areas = ["direito"]
+
+[[company]]
+name = "Osborne Clarke"
+ats = "personio"
+token = "osborne-clarke"
+areas = ["direito"]
+
+[[company]]
+name = "Lexroom"
+ats = "ashby"
+token = "lexroom"
+areas = ["direito", "tecnologia"]
+
+[[company]]
+name = "Doctrine"
+ats = "lever"
+token = "doctrine"
+areas = ["direito", "tecnologia"]
+
+# --- Education and social impact ---
+
+[[company]]
+name = "Joblinge"
+ats = "personio"
+token = "joblinge"
+areas = ["educacao_social"]
+
+[[company]]
+name = "Ashoka"
+ats = "lever"
+token = "ashoka"
+areas = ["educacao_social"]
+
+# No European intern/entry posting on 2026-12-30; kept for area coverage.
+[[company]]
+name = "Teach For All"
+ats = "greenhouse"
+token = "teachforall"
+areas = ["educacao_social"]
+
+# No European intern/entry posting on 2026-12-30; kept for area coverage.
+[[company]]
+name = "Nesta"
+ats = "greenhouse"
+token = "nesta"
+areas = ["educacao_social"]
+
+# No European intern/entry posting on 2026-12-30; kept for area coverage.
+[[company]]
+name = "360Learning"
+ats = "lever"
+token = "360learning"
+areas = ["educacao_social", "tecnologia"]
+
+# --- Health ---
+
+[[company]]
+name = "Doctolib"
+ats = "ashby"
+token = "doctolib"
+areas = ["saude", "tecnologia"]
+
+[[company]]
+name = "Alan"
+ats = "ashby"
+token = "alan"
+areas = ["saude", "negocios"]
+
+[[company]]
+name = "Nabla"
+ats = "ashby"
+token = "nabla"
+areas = ["saude", "tecnologia"]
+
+[[company]]
+name = "Avi Medical"
+ats = "greenhouse"
+token = "avimedical"
+areas = ["saude"]
+
+[[company]]
+name = "Oviva"
+ats = "ashby"
+token = "oviva"
+areas = ["saude"]
+
+[[company]]
+name = "Lillian Care"
+ats = "personio"
+token = "lilliancare"
+areas = ["saude"]
+
+[[company]]
+name = "Oura"
+ats = "greenhouse"
+token = "oura"
+areas = ["saude", "tecnologia"]
+
+# --- Life sciences with European sites ---
+
+[[company]]
+name = "Veeva"
+ats = "lever"
+token = "veeva"
+areas = ["ciencias_vida", "negocios"]
+
+# No European intern/entry posting on 2026-12-30; kept for area coverage.
+[[company]]
+name = "Isomorphic Labs"
+ats = "greenhouse"
+token = "isomorphiclabs"
+areas = ["ciencias_vida", "ciencias_exatas"]
+
+# No European intern/entry posting on 2026-12-30; kept for area coverage.
+[[company]]
+name = "Owkin"
+ats = "ashby"
+token = "owkin"
+areas = ["ciencias_vida"]
+
+# No European intern/entry posting on 2026-12-30; kept for area coverage.
+[[company]]
+name = "Cradle"
+ats = "ashby"
+token = "cradlebio"
+areas = ["ciencias_vida", "tecnologia"]
+
+# --- Engineering: space, energy, mobility, robotics, chips ---
+
+[[company]]
+name = "Isar Aerospace"
+ats = "greenhouse"
+token = "isaraerospace"
+areas = ["engenharia"]
+
+[[company]]
+name = "ICEYE"
+ats = "ashby"
+token = "iceye"
+areas = ["engenharia"]
+
+[[company]]
+name = "The Exploration Company"
+ats = "ashby"
+token = "the-exploration-company"
+areas = ["engenharia"]
+
+[[company]]
+name = "Helsing"
+ats = "greenhouse"
+token = "helsing"
+areas = ["engenharia", "tecnologia"]
+
+[[company]]
+name = "Enpal"
+ats = "ashby"
+token = "enpal"
+areas = ["engenharia", "negocios"]
+
+[[company]]
+name = "1KOMMA5 Grad"
+ats = "personio"
+token = "1komma5grad"
+areas = ["engenharia"]
+
+[[company]]
+name = "Octopus Energy"
+ats = "lever"
+token = "octoenergy"
+areas = ["engenharia"]
+
+[[company]]
+name = "Verkor"
+ats = "lever"
+token = "verkor"
+areas = ["engenharia"]
+
+[[company]]
+name = "Reverion"
+ats = "personio"
+token = "reverion"
+areas = ["engenharia"]
+
+[[company]]
+name = "Marvel Fusion"
+ats = "greenhouse"
+token = "marvelfusion"
+areas = ["engenharia", "ciencias_exatas"]
+
+[[company]]
+name = "Wayve"
+ats = "ashby"
+token = "wayve"
+areas = ["engenharia", "tecnologia"]
+
+[[company]]
+name = "Sereact"
+ats = "ashby"
+token = "sereact"
+areas = ["engenharia", "tecnologia"]
+
+[[company]]
+name = "RobCo"
+ats = "ashby"
+token = "robco"
+areas = ["engenharia"]
+
+[[company]]
+name = "Agile Robots"
+ats = "greenhouse"
+token = "agilerobotsse"
+areas = ["engenharia"]
+
+[[company]]
+name = "Axelera AI"
+ats = "ashby"
+token = "axelera"
+areas = ["engenharia", "tecnologia"]
+
+[[company]]
+name = "Graphcore"
+ats = "greenhouse"
+token = "graphcore"
+areas = ["engenharia", "tecnologia"]
+
+# --- Physics, quantum, data and research ---
+
+[[company]]
+name = "Proxima Fusion"
+ats = "ashby"
+token = "proxima-fusion"
+areas = ["ciencias_exatas", "engenharia"]
+
+[[company]]
+name = "PsiQuantum"
+ats = "greenhouse"
+token = "psiquantum"
+areas = ["ciencias_exatas"]
+
+[[company]]
+name = "QuantWare"
+ats = "ashby"
+token = "quantware"
+areas = ["ciencias_exatas", "engenharia"]
+
+[[company]]
+name = "Quantum Motion"
+ats = "personio"
+token = "quantummotion"
+areas = ["ciencias_exatas"]
+
+[[company]]
+name = "H Company"
+ats = "ashby"
+token = "hcompany"
+areas = ["ciencias_exatas", "tecnologia"]
+
+[[company]]
+name = "Faculty"
+ats = "ashby"
+token = "faculty"
+areas = ["ciencias_exatas", "tecnologia"]
+
+[[company]]
+name = "Planet"
+ats = "greenhouse"
+token = "planetlabs"
+areas = ["ciencias_exatas", "engenharia"]
+
+# --- Software and data ---
+
+[[company]]
+name = "Dataiku"
+ats = "greenhouse"
+token = "dataiku"
+areas = ["tecnologia"]
+
+[[company]]
+name = "Kpler"
+ats = "lever"
+token = "kpler"
+areas = ["tecnologia"]
+
+[[company]]
+name = "ION"
+ats = "lever"
+token = "ion"
+areas = ["tecnologia", "negocios"]
+
+[[company]]
+name = "Software Improvement Group"
+ats = "personio"
+token = "sig"
+areas = ["tecnologia"]
+
+[[company]]
+name = "Larian Studios"
+ats = "lever"
+token = "larian"
+areas = ["tecnologia", "design"]
+
+[[company]]
+name = "Epic Games"
+ats = "greenhouse"
+token = "epicgames"
+areas = ["tecnologia", "design"]
+
+[[company]]
+name = "Farfetch"
+ats = "lever"
+token = "farfetch"
+areas = ["tecnologia", "marketing"]

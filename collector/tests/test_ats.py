@@ -7,6 +7,7 @@ import pytest
 import respx
 
 from radark import http
+from radark.area import AREAS
 from radark.http import SourceError, make_client
 from radark.models import Level, Mode, Pay
 from radark.sources.ats import (
@@ -46,9 +47,12 @@ def test_load_companies(tmp_path):
 
 def test_shipped_companies_file_is_valid():
     cs = load_companies(Path(__file__).parents[1] / "config" / "companies.toml", strict=True)
-    assert len(cs) >= 30
-    assert {c.ats for c in cs} == {"greenhouse", "lever"}
-    assert sum("ciencias_vida" in c.areas for c in cs) >= 10
+    assert 100 <= len(cs) <= 150
+    assert {c.ats for c in cs} == {"greenhouse", "lever", "ashby", "personio"}
+    for area in AREAS:
+        if area != "outras":
+            assert sum(area in c.areas for c in cs) >= 5, area
+    assert len({(c.ats, c.token) for c in cs}) == len(cs)  # no board listed twice
 
 
 ATS_NAMES = ["greenhouse", "lever", "ashby", "personio"]

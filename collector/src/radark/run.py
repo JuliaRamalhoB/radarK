@@ -15,7 +15,6 @@ from radark.sources.ats import (
     GreenhouseSource,
     LeverSource,
     PersonioSource,
-    RecruiteeSource,
     load_companies,
 )
 from radark.sources.base import Source
@@ -27,7 +26,7 @@ COLLECTOR_DIR = Path(__file__).resolve().parents[2]
 DEFAULT_COMPANIES = COLLECTOR_DIR / "config" / "companies.toml"
 DEFAULT_OUT = COLLECTOR_DIR / "out" / "opportunities.json"
 # Direct sources first so dedupe keeps the original over aggregator copies.
-SOURCE_ORDER = ["greenhouse", "lever", "ashby", "personio", "recruitee", "arbeitnow"]
+SOURCE_ORDER = ["greenhouse", "lever", "ashby", "personio", "arbeitnow"]
 STALE_AFTER = timedelta(days=3)
 
 
@@ -46,7 +45,6 @@ def build_sources(names: list[str], companies_path: Path) -> list[Source]:
         "lever": lambda: LeverSource([c for c in companies if c.ats == "lever"]),
         "ashby": lambda: AshbySource([c for c in companies if c.ats == "ashby"]),
         "personio": lambda: PersonioSource([c for c in companies if c.ats == "personio"]),
-        "recruitee": lambda: RecruiteeSource([c for c in companies if c.ats == "recruitee"]),
         "arbeitnow": lambda: ArbeitnowSource(),
     }
     return [factories[n]() for n in SOURCE_ORDER if n in names]

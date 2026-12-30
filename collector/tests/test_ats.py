@@ -51,7 +51,7 @@ def test_shipped_companies_file_is_valid():
     assert sum("ciencias_vida" in c.areas for c in cs) >= 10
 
 
-ATS_NAMES = ["greenhouse", "lever", "ashby", "personio", "recruitee"]
+ATS_NAMES = ["greenhouse", "lever", "ashby", "personio"]
 
 
 def _toml(tmp_path, ats="greenhouse", area="tecnologia"):
@@ -120,7 +120,6 @@ def test_board_urls():
         "lever": "https://api.lever.co/v0/postings/acme?mode=json",
         "ashby": "https://api.ashbyhq.com/posting-api/job-board/acme",
         "personio": "https://acme.jobs.personio.de/xml",
-        "recruitee": "https://acme.recruitee.com/api/offers/",
     }
 
 

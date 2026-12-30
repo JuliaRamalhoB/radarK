@@ -13,7 +13,7 @@ import httpx
 from radark.area import AREAS
 from radark.classify import classify_level, detect_mode, guess_country, is_europe_or_worldwide
 from radark.http import SourceError, get_json, get_text
-from radark.models import Kind, Level, Opportunity
+from radark.models import Kind, Level, Mode, Opportunity
 from radark.pay import detect_pay
 from radark.text import html_to_text
 
@@ -28,10 +28,9 @@ BOARD_URLS: dict[str, str] = {
     "lever": LEVER_URL,
     "ashby": ASHBY_URL,
     "personio": "https://{token}.jobs.personio.de/xml",
-    "recruitee": "https://{token}.recruitee.com/api/offers/",
 }
 
-Ats = Literal["greenhouse", "lever", "ashby", "personio", "recruitee"]
+Ats = Literal["greenhouse", "lever", "ashby", "personio"]
 
 
 @dataclass
@@ -268,8 +267,13 @@ class AshbySource(_BoardSource):
 _PERSONIO_INTERN = {"intern": "internship", "trainee": "internship", "working_student": "working student"}
 
 
+# CDATA, comments and processing instructions hold plain text, never declarations
+_XML_LITERAL = re.compile(r"<!\[CDATA\[.*?\]\]>|<!--.*?-->|<\?.*?\?>", re.DOTALL)
+
+
 def _personio_feed(text: str) -> ET.Element:
-    if "<!DOCTYPE" in text or "<!ENTITY" in text:
+    markup = _XML_LITERAL.sub("", text)
+    if "<!DOCTYPE" in markup or "<!ENTITY" in markup:
         raise ValueError("XML with DOCTYPE or ENTITY declarations is rejected")
     try:
         root = ET.fromstring(text)
@@ -331,6 +335,8 @@ class PersonioSource(_BoardSource):
             return None
         pay, pay_detail = detect_pay(description)
         department = raw.findtext("department")
+        # the feed has no workplace type: an office name does not mean the job is on site
+        mode = detect_mode(None, location)
         return Opportunity.build(
             source=self.name,
             source_id=f"{company.token}:{job_id}",
@@ -341,66 +347,10 @@ class PersonioSource(_BoardSource):
             url=f"https://{company.token}.jobs.personio.de/job/{job_id}",
             location=location,
             country=guess_country(location),
-            mode=detect_mode(None, location),
+            mode=Mode.unknown if mode == Mode.onsite else mode,
             level=level,
             tags=company.areas + ([department] if department else []),
             posted_at=_parse_iso(raw.findtext("createdAt")),
-            pay=pay,
-            pay_detail=pay_detail,
-        )
-
-
-def _place(entry: dict) -> str | None:
-    return ", ".join(p for p in (entry.get("city"), entry.get("country")) if p) or None
-
-
-class RecruiteeSource(_BoardSource):
-    name = "recruitee"
-    url_template = BOARD_URLS["recruitee"]
-
-    def _items(self, payload) -> list[dict]:
-        offers = payload["offers"]
-        if not isinstance(offers, list):
-            raise TypeError("unexpected Recruitee payload")
-        return offers
-
-    def _map(self, company: Company, raw: dict) -> Opportunity | None:
-        title = raw["title"]
-        description = html_to_text((raw.get("description") or "") + (raw.get("requirements") or ""))
-        job_types = []
-        if raw.get("employment_type_code") == "internship":
-            job_types.append("internship")
-        experience = raw.get("experience_code") or ""
-        if experience == "entry_level" or experience.startswith("student"):
-            job_types.append("entry-level")
-        level = classify_level(title, description, job_types)
-        remote = raw.get("remote") is True
-        location = raw.get("location") or _place(raw) or ("Remote" if remote else None)
-        if not is_europe_or_worldwide(location):
-            others = (_place(entry) for entry in raw.get("locations") or [])
-            location = next((o for o in others if o and is_europe_or_worldwide(o)), location)
-        if not _wanted(level, location):
-            return None
-        flags = (("hybrid", "hybrid"), ("remote", "remote"), ("on_site", "onsite"))
-        workplace = next((mode for key, mode in flags if raw.get(key) is True), None)
-        pay, pay_detail = detect_pay(description)
-        department = raw.get("department")
-        published = raw.get("published_at")
-        return Opportunity.build(
-            source=self.name,
-            source_id=f"{company.token}:{raw['id']}",
-            kind=_kind(level),
-            title=title,
-            organization=company.name,
-            description=description,
-            url=raw["careers_url"],
-            location=location,
-            country=guess_country(location),
-            mode=detect_mode(remote, location, workplace),
-            level=level,
-            tags=company.areas + ([department] if department else []),
-            # "2026-12-01 13:20:09 UTC"
-            posted_at=_parse_iso(published.replace(" UTC", "+00:00")) if published else None,
             pay=pay,
             pay_detail=pay_detail,
         )

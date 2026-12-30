@@ -116,7 +116,8 @@ EUROPE_COUNTRIES: dict[str, str] = _countries({
 })
 
 _CITIES: dict[str, str] = _countries({
-    "DE": ["Berlin", "Munchen", "Munich", "Muenchen", "Hamburg"],
+    "DE": ["Berlin", "Munchen", "Munich", "Muenchen", "Hamburg", "Frankfurt", "Cologne", "Koln", "Koeln",
+           "Stuttgart", "Dusseldorf", "Duesseldorf"],
     "FR": ["Paris", "Lyon"],
     "NL": ["Amsterdam", "Rotterdam", "Holland"],
     "PT": ["Lisboa", "Lisbon", "Porto"],

@@ -7,7 +7,7 @@ import respx
 from radark import http
 from radark.http import SourceError, make_client
 from radark.models import Kind, Level, Mode
-from radark.run import build_sources
+from radark.run import SOURCE_ORDER, build_sources
 from radark.sources.ats import BOARD_URLS, Company, PersonioSource
 
 # Trimmed real response from Personio's own board (?language=en). Edited: one posting moved to New York.
@@ -64,7 +64,7 @@ def test_personio_maps_fields():
     assert intern.kind == Kind.internship
     assert intern.location == "Munich"
     assert intern.country == "DE"
-    assert intern.mode == Mode.onsite
+    assert intern.mode == Mode.unknown
     assert intern.tags == ["negocios", "Go to Market"]
     assert intern.posted_at.isoformat() == "2026-12-03T10:48:35+00:00"
     assert working_student.level == Level.internship
@@ -142,7 +142,38 @@ def test_personio_bad_feed_is_skipped(text):
 
 
 @respx.mock
-def test_build_sources_includes_personio(tmp_path):
+@pytest.mark.parametrize("body", [
+    "<![CDATA[<!DOCTYPE html><p>Pasted</p><!ENTITY x>]]>",
+    "<![CDATA[<p>a <!-- b</p>]]>",
+])
+def test_personio_accepts_declarations_inside_text(body):
+    [item] = _fetch(_feed(_position(body=body)))
+    assert item.source_id == "personio:1"
+
+
+@respx.mock
+@pytest.mark.parametrize("prolog", ["<!-- <a> -->", "<!--<![CDATA[-->", "<?pi <!-- ?>"])
+def test_personio_rejects_doctype_hidden_behind_prolog_markup(prolog):
+    with pytest.raises(SourceError):
+        _fetch(f'{prolog}<!DOCTYPE workzag-jobs [<!ENTITY a "b">]><workzag-jobs><!-- ]]> --></workzag-jobs>')
+
+
+@respx.mock
+def test_personio_position_without_office_is_kept():
+    [item] = _fetch(_feed(_position(extra="")))
+    assert (item.location, item.country, item.mode) == (None, None, Mode.unknown)
+
+
+@respx.mock
+@pytest.mark.parametrize("office", ["Frankfurt", "Köln", "Cologne", "Stuttgart", "Düsseldorf"])
+def test_personio_keeps_german_city_offices(office):
+    [item] = _fetch(_feed(_position(extra=f"<office>{office}</office>")))
+    assert item.country == "DE"
+
+
+@respx.mock
+def test_build_sources_includes_personio_after_ashby(tmp_path):
+    assert SOURCE_ORDER == ["greenhouse", "lever", "ashby", "personio", "arbeitnow"]
     cfg = tmp_path / "c.toml"
     cfg.write_text('[[company]]\nname = "Personio"\nats = "personio"\ntoken = "personio"\n', encoding="utf-8")
     _route().mock(return_value=httpx.Response(200, text=_feed(_position())))

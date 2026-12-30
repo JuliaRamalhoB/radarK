@@ -1,5 +1,5 @@
 # Curated public ATS boards.
-# ats: greenhouse|lever|ashby|personio|recruitee
+# ats: greenhouse|lever|ashby|personio
 # areas: slugs from radark.area.AREAS.
 # Verify with scripts/check_companies.py
 

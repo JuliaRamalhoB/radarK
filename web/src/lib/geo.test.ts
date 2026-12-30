@@ -2,15 +2,22 @@ import { describe, expect, it } from "vitest";
 import { CITY_COORDS, COUNTRY_COORDS, COUNTRY_NAMES_PT, toMarkers } from "./geo";
 
 describe("geo tables", () => {
-  it("has enough cities and 40 countries with names", () => {
+  it("has enough cities and 40 countries (+ UK alias) with names", () => {
     expect(Object.keys(CITY_COORDS).length).toBeGreaterThanOrEqual(80);
-    expect(Object.keys(COUNTRY_COORDS)).toHaveLength(40);
+    expect(Object.keys(COUNTRY_COORDS)).toHaveLength(41);
     expect(Object.keys(COUNTRY_NAMES_PT).sort()).toEqual(Object.keys(COUNTRY_COORDS).sort());
   });
   it("Portuguese names", () => {
     expect(COUNTRY_NAMES_PT.FR).toBe("França");
     expect(COUNTRY_NAMES_PT.GB).toBe("Reino Unido");
     expect(COUNTRY_NAMES_PT.DE).toBe("Alemanha");
+  });
+  it("UK is an alias of GB (the collector can emit either)", () => {
+    expect(COUNTRY_COORDS.UK).toEqual(COUNTRY_COORDS.GB);
+    expect(COUNTRY_NAMES_PT.UK).toBe("Reino Unido");
+    const m = toMarkers([{ country: "UK", city: null, count: 1 }]);
+    expect(m).toHaveLength(1);
+    expect(m[0].location).toEqual(COUNTRY_COORDS.GB);
   });
   it("city keys are lowercase", () => {
     for (const k of Object.keys(CITY_COORDS)) expect(k).toBe(k.toLowerCase());

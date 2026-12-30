@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import Button from "./Button";
 import { createBrowserSupabase } from "@/lib/supabase/client";
 
-export default function AuthButtons({ signedIn }: { signedIn: boolean }) {
+/** email: null quando anônimo; o email da sessão quando logado. */
+export default function AuthButtons({ email }: { email: string | null }) {
   const router = useRouter();
 
   async function entrar() {
@@ -19,8 +20,16 @@ export default function AuthButtons({ signedIn }: { signedIn: boolean }) {
     router.refresh();
   }
 
-  return signedIn ? (
-    <Button onClick={sair}>Sair</Button>
+  return email !== null ? (
+    <div className="flex min-w-0 items-center gap-4">
+      <span
+        className="max-w-[120px] truncate font-mono text-[13px] sm:max-w-[240px]"
+        title={email}
+      >
+        {email}
+      </span>
+      <Button onClick={sair}>Sair</Button>
+    </div>
   ) : (
     <Button variant="primary" fullWidthOnMobile={false} onClick={entrar}>
       Entrar com Google

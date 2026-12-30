@@ -2,7 +2,10 @@ import type { RadarStats } from "./types";
 
 type LatLon = [number, number];
 
-/** ISO-2 → country centroid (codes mirror EUROPE_COUNTRIES in the collector). */
+/**
+ * ISO-2 → country centroid (codes mirror EUROPE_COUNTRIES in the collector).
+ * "UK" is an alias of "GB": the collector can emit either.
+ */
 export const COUNTRY_COORDS: Record<string, LatLon> = {
   AL: [41.15, 20.17], AD: [42.55, 1.6], AT: [47.52, 14.55], BE: [50.5, 4.47],
   BA: [43.92, 17.68], BG: [42.73, 25.49], HR: [45.1, 15.2], CY: [35.13, 33.43],
@@ -14,6 +17,7 @@ export const COUNTRY_COORDS: Record<string, LatLon> = {
   MK: [41.61, 21.75], NO: [60.47, 8.47], PL: [51.92, 19.15], PT: [39.4, -8.22],
   RO: [45.94, 24.97], RS: [44.02, 21.01], SK: [48.67, 19.7], SI: [46.15, 14.99],
   ES: [40.46, -3.75], SE: [60.13, 18.64], CH: [46.82, 8.23], GB: [55.38, -3.44],
+  UK: [55.38, -3.44],
 };
 
 export const COUNTRY_NAMES_PT: Record<string, string> = {
@@ -27,6 +31,7 @@ export const COUNTRY_NAMES_PT: Record<string, string> = {
   MK: "Macedónia do Norte", NO: "Noruega", PL: "Polónia", PT: "Portugal",
   RO: "Roménia", RS: "Sérvia", SK: "Eslováquia", SI: "Eslovénia",
   ES: "Espanha", SE: "Suécia", CH: "Suíça", GB: "Reino Unido",
+  UK: "Reino Unido",
 };
 
 /** Lowercased city name (English + local variants) → [lat, lon]. */

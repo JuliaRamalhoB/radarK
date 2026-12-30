@@ -3,6 +3,7 @@ from enum import StrEnum
 
 from pydantic import BaseModel
 
+from radark.area import classify_areas
 from radark.text import content_hash, strip_control
 
 MAX_DESCRIPTION = 20000
@@ -51,6 +52,7 @@ class Opportunity(BaseModel):
     mode: Mode = Mode.unknown
     level: Level = Level.unknown
     tags: list[str] = []
+    areas: list[str] = ["outras"]
     posted_at: datetime | None = None
     deadline: datetime | None = None
     starts_at: datetime | None = None
@@ -71,5 +73,9 @@ class Opportunity(BaseModel):
         fields["description"] = (strip_control(fields.get("description")) or "")[:MAX_DESCRIPTION]
         fields["content_hash"] = content_hash(
             fields["title"], fields.get("organization"), fields.get("location")
+        )
+        fields.setdefault(
+            "areas",
+            classify_areas(fields["title"], fields.get("tags") or [], fields["description"]),
         )
         return cls(**fields)

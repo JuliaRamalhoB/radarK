@@ -543,13 +543,6 @@ ats = "personio"
 token = "zha"
 areas = ["design"]
 
-# No European intern/entry posting on 2026-12-30; kept for area coverage.
-[[company]]
-name = "IDEO"
-ats = "greenhouse"
-token = "ideo"
-areas = ["design"]
-
 # --- Law firms and legal tech ---
 
 [[company]]
@@ -614,26 +607,39 @@ ats = "lever"
 token = "ashoka"
 areas = ["educacao_social"]
 
-# No European intern/entry posting on 2026-12-30; kept for area coverage.
-[[company]]
-name = "Teach For All"
-ats = "greenhouse"
-token = "teachforall"
-areas = ["educacao_social"]
-
-# No European intern/entry posting on 2026-12-30; kept for area coverage.
+# No European intern/entry posting on 2026-12-30; historically posts internships/graduate roles in Europe
+# (source: https://www.nesta.org.uk/internship-programme)
 [[company]]
 name = "Nesta"
 ats = "greenhouse"
 token = "nesta"
 areas = ["educacao_social"]
 
-# No European intern/entry posting on 2026-12-30; kept for area coverage.
+# No European intern/entry posting on 2026-12-30; historically posts internships/graduate roles in Europe
+# (source: https://builtin.com/job/bi-engineer-6-month-internship/8695168)
 [[company]]
 name = "360Learning"
 ats = "lever"
 token = "360learning"
 areas = ["educacao_social", "tecnologia"]
+
+[[company]]
+name = "Knowunity"
+ats = "ashby"
+token = "knowunity"
+areas = ["educacao_social", "tecnologia"]
+
+[[company]]
+name = "PHINEO"
+ats = "personio"
+token = "phineo"
+areas = ["educacao_social"]
+
+[[company]]
+name = "Too Good To Go"
+ats = "ashby"
+token = "toogoodtogo"
+areas = ["educacao_social", "marketing"]
 
 # --- Health ---
 
@@ -687,21 +693,16 @@ ats = "lever"
 token = "veeva"
 areas = ["ciencias_vida", "negocios"]
 
-# No European intern/entry posting on 2026-12-30; kept for area coverage.
-[[company]]
-name = "Isomorphic Labs"
-ats = "greenhouse"
-token = "isomorphiclabs"
-areas = ["ciencias_vida", "ciencias_exatas"]
-
-# No European intern/entry posting on 2026-12-30; kept for area coverage.
+# No European intern/entry posting on 2026-12-30; historically posts internships/graduate roles in Europe
+# (source: https://jobs.fprimecapital.com/companies/owkin/jobs/24063761-research-intern-integrative-modelling)
 [[company]]
 name = "Owkin"
 ats = "ashby"
 token = "owkin"
 areas = ["ciencias_vida"]
 
-# No European intern/entry posting on 2026-12-30; kept for area coverage.
+# No European intern/entry posting on 2026-12-30; historically posts internships/graduate roles in Europe
+# (source: https://builtin.com/job/software-engineering-machine-learning-intern-f-m/6352947)
 [[company]]
 name = "Cradle"
 ats = "ashby"

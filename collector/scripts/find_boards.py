@@ -17,6 +17,7 @@ import httpx
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from radark.classify import is_open_application  # noqa: E402
 from radark.http import SourceError, make_client  # noqa: E402
 from radark.sources.ats import (  # noqa: E402
     BOARD_URLS,
@@ -59,7 +60,8 @@ def probe(client: httpx.Client, ats: str, slug: str) -> tuple[int, int] | None:
     wanted = 0
     for raw in items:
         try:
-            wanted += source._map(company, raw) is not None
+            opp = source._map(company, raw)
+            wanted += opp is not None and not is_open_application(opp.title)
         except (KeyError, TypeError, ValueError, AttributeError, OverflowError, OSError):
             continue
     return len(items), wanted

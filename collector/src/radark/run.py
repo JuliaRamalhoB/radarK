@@ -8,6 +8,7 @@ from pathlib import Path
 import httpx
 from dotenv import load_dotenv
 
+from radark.classify import is_open_application
 from radark.http import make_client
 from radark.sources.arbeitnow import ArbeitnowSource
 from radark.sources.ats import (
@@ -55,7 +56,7 @@ def run(sources: list[Source], store: Store, now: datetime, client: httpx.Client
     items = []
     for source in sources:
         try:
-            fetched = source.fetch(client)
+            fetched = [o for o in source.fetch(client) if not is_open_application(o.title)]
         except Exception as e:  # isolate every failure: one bad source must not stop the run
             report.failed[source.name] = f"{type(e).__name__}: {e}"
             log.error("%s: FAILED (%s)", source.name, report.failed[source.name])

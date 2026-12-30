@@ -118,3 +118,13 @@ def test_build_sources_survives_bad_company_entry(tmp_path):
     sources = run_mod.build_sources(run_mod.SOURCE_ORDER, cfg)
     assert [s.name for s in sources] == run_mod.SOURCE_ORDER
     assert [c.name for c in sources[1].companies] == ["Good"]
+
+
+@pytest.mark.parametrize("source", run_mod.SOURCE_ORDER)
+def test_run_drops_open_applications_from_every_source(source):
+    real = make_opp(1, source)
+    speculative = make_opp(2, source).model_copy(update={"title": "Initiativbewerbung (m/w/d)"})
+    store = FakeStore()
+    report = run_mod.run([FakeSource(source, [real, speculative])], store, NOW, None)
+    assert store.upserted == [real]
+    assert report.per_source == {source: 1}

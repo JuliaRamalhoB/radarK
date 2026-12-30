@@ -217,3 +217,19 @@ def is_europe_or_worldwide(location: str | None) -> bool:
     if _PLACE_RE.search(loc):
         return True
     return bool(_REMOTE_RE.search(loc)) and not _ELSEWHERE_RE.search(loc)
+
+
+# Invitations to send a CV without a vacancy behind them.
+_OPEN_APPLICATION = re.compile(
+    r"\binitiativ\b|\binitiativbewerbung|\binitiative bewerbung|\bergreife die initiative\b"
+    r"|\b(?:unsolicited|spontaneous|speculative|open) applications?\b"
+    r"|\bgeneral applications?\b(?! (?:engineer|developer))"
+    r"|\bcandidature spontanée\b|\bcandidatura (?:spontanea|espontánea|espontânea)\b|\bopen sollicitatie\b"
+    r"|\btalent[ -]?(?:pool|community)\b(?! (?:manager|coordinator|specialist|associate|lead)\b)"
+)
+_INVISIBLE = re.compile("[\u00ad\u200b-\u200f\u2060\ufeff]")  # soft hyphen and zero-width characters
+
+
+def is_open_application(title: str) -> bool:
+    text = unicodedata.normalize("NFC", _INVISIBLE.sub("", title or ""))
+    return bool(_OPEN_APPLICATION.search(" ".join(text.casefold().split())))

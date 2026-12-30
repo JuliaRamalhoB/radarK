@@ -141,6 +141,20 @@ def test_past_deadline_is_emitted_then_closed_by_store(tmp_path):
     assert store.rows()["curated:embl"]["status"] == "closed"
 
 
+@pytest.mark.parametrize(
+    "change, emitted",
+    [
+        ({"starts_at": "2027-03-11"}, False),
+        ({"starts_at": "2027-03-12"}, True),  # starts today
+        ({"starts_at": "2027-03-13"}, True),
+        ({"starts_at": "2027-03-11", "deadline": "2027-04-01"}, True),
+    ],
+)
+def test_started_entry_without_deadline_is_not_emitted(tmp_path, change, emitted):
+    source = CuratedSource(write(tmp_path, {**ENTRY, **change}), today=date(2027, 3, 12))
+    assert bool(source.fetch(None)) is emitted
+
+
 def test_curated_runs_first():
     assert run_mod.SOURCE_ORDER[0] == "curated"
 
@@ -153,7 +167,7 @@ def test_shipped_programs_are_valid_and_survive_the_run_filters(tmp_path):
     assert all(e["description"] and e["checked"] >= date(2026, 12, 31) for e in entries)
     store = JsonStore(tmp_path / "s.json")
     report = run_mod.run(
-        [CuratedSource(run_mod.DEFAULT_PROGRAMS)], store, datetime(2026, 12, 31, tzinfo=UTC), None
+        [CuratedSource(run_mod.DEFAULT_PROGRAMS, today=date(2026, 12, 31))], store, datetime(2026, 12, 31, tzinfo=UTC), None
     )
     assert report.failed == {}
     assert report.saved == len(active)

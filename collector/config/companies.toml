@@ -639,7 +639,7 @@ areas = ["educacao_social"]
 name = "Too Good To Go"
 ats = "ashby"
 token = "toogoodtogo"
-areas = ["educacao_social", "marketing"]
+areas = ["marketing", "negocios"]
 
 # --- Health ---
 

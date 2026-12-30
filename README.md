@@ -12,6 +12,8 @@ Um coletor em Python que corre de 6 em 6 horas e guarda tudo numa base de dados 
 - **Greenhouse, Lever, Ashby e Personio:** quadros de vagas públicos de 144 empresas e organizações de várias áreas (`collector/config/companies.toml`)
 - **Arbeitnow**
 
+Uma recolha completa demorou cerca de 4 minutos e trouxe 681 itens (medido a 2026-12-31).
+
 A lista de fontes é verificada quanto a **custo zero** e **cumprimento dos termos** (e do `robots.txt`) de cada uma. O registo, com a data da verificação e as fontes desligadas, está em [`docs/fontes.md`](docs/fontes.md).
 
 ### Sugerir uma empresa ou um programa

@@ -1,8 +1,12 @@
+import { createClient } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
 import type { Filters } from "./filters";
 import { buildFeedQuery, PAGE_SIZE, type FeedQueryLike } from "./query";
 
 type Call = [string, ...unknown[]];
+
+const NOW = new Date("2027-01-20T12:00:00Z");
+const NOT_PAST = "deadline.is.null,deadline.gte.2027-01-20T12:00:00.000Z";
 
 function fake() {
   const calls: Call[] = [];
@@ -22,7 +26,7 @@ const base: Filters = {
 
 function run(over: Partial<Filters>) {
   const { q, calls } = fake();
-  buildFeedQuery(q, { ...base, ...over });
+  buildFeedQuery(q, { ...base, ...over }, NOW);
   return calls;
 }
 
@@ -30,6 +34,7 @@ describe("buildFeedQuery", () => {
   it("applies defaults", () => {
     expect(run({})).toEqual([
       ["eq", "status", "open"],
+      ["or", NOT_PAST],
       ["in", "kind", ["internship", "job_entry", "research"]],
       ["order", "first_seen_at", { ascending: false }],
       ["order", "id", { ascending: true }],
@@ -67,7 +72,7 @@ describe("buildFeedQuery", () => {
     expect(run({ sort: "prazo" })).toContainEqual(["order", "deadline", { ascending: true, nullsFirst: false }]);
   });
   it("escapes search text", () => {
-    const or = run({ q: "50%_off, (x)" }).find((c) => c[0] === "or")!;
+    const or = run({ q: "50%_off, (x)" }).filter((c) => c[0] === "or")[1];
     const s = or[1] as string;
     expect(s).toContain("50\\%\\_off");
     const inner = s.replace(/^title\.ilike\.\*/, "").replace(/\*,organization\.ilike\.\*.*$/, "");
@@ -76,6 +81,18 @@ describe("buildFeedQuery", () => {
     expect(s).toContain(",organization.ilike.*");
   });
   it("skips or when search is empty after escaping", () => {
-    expect(run({ q: ",()*" }).some((c) => c[0] === "or")).toBe(false);
+    expect(run({ q: ",()*" }).filter((c) => c[0] === "or")).toEqual([["or", NOT_PAST]]);
+  });
+});
+
+describe("buildFeedQuery URL", () => {
+  it("keeps the deadline and search filters as two separate (ANDed) or params", () => {
+    const q = createClient("http://localhost", "anon").from("opportunities").select("id");
+    const built = buildFeedQuery(q as unknown as FeedQueryLike, { ...base, q: "data" }, NOW);
+    const url = (built as unknown as { url: URL }).url;
+    expect(url.searchParams.getAll("or")).toEqual([
+      `(${NOT_PAST})`,
+      "(title.ilike.*data*,organization.ilike.*data*)",
+    ]);
   });
 });

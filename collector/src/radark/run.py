@@ -31,6 +31,8 @@ DEFAULT_OUT = COLLECTOR_DIR / "out" / "opportunities.json"
 # Direct sources first so dedupe keeps the original over aggregator copies.
 SOURCE_ORDER = ["curated", "greenhouse", "lever", "ashby", "personio", "arbeitnow"]
 STALE_AFTER = timedelta(days=3)
+# Switched off for terms/robots reasons (docs/fontes.md): close what they left behind.
+RETIRED_SOURCES = ["devpost", "remotive"]
 
 
 @dataclass
@@ -70,6 +72,7 @@ def run(sources: list[Source], store: Store, now: datetime, client: httpx.Client
     report.saved = store.upsert(dedupe(items), now)
     # Only sources that succeeded may close their stale rows.
     report.closed = store.close_stale(list(report.per_source), now - STALE_AFTER)
+    report.closed += store.close_stale(RETIRED_SOURCES, now)
     report.closed += store.close_expired(now)
     log.info(
         "saved=%d closed=%d failed=%s", report.saved, report.closed, sorted(report.failed) or "none"

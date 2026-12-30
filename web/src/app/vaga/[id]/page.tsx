@@ -10,6 +10,7 @@ import NotInvited from "@/components/NotInvited";
 import { getAccess } from "@/lib/access";
 import { areaLabel } from "@/lib/areas";
 import { ctaLabel, payBadge } from "@/lib/badges";
+import { deadlineDetailPt, isClosed } from "@/lib/dates";
 import { parseDetailId, safeHref } from "@/lib/ids";
 import { tidyDescription } from "@/lib/text";
 import { createServerSupabase } from "@/lib/supabase/server";
@@ -75,7 +76,7 @@ export default async function DetailPage({ params }: { params: Promise<{ id: str
   const facts: [string, string][] = [];
   if (place) facts.push(["Local", place]);
   if (mode) facts.push(["Modalidade", mode]);
-  if (o.deadline) facts.push(["Prazo", datePt(o.deadline)]);
+  if (o.deadline) facts.push(["Prazo", deadlineDetailPt(o.deadline)]);
   facts.push(
     o.posted_at
       ? ["Publicado", datePt(o.posted_at)]
@@ -98,7 +99,7 @@ export default async function DetailPage({ params }: { params: Promise<{ id: str
         <div className="mt-6">
           <PayBadge badge={payBadge(o)} />
         </div>
-        {o.status === "closed" && (
+        {isClosed(o, new Date()) && (
           <p className="mt-6 border-[1.5px] border-ink px-4 py-3">
             Esta oportunidade já não está aberta.
           </p>

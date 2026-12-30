@@ -38,11 +38,14 @@ def _has_intern(s: str) -> bool:
 
 def classify_level(title: str, text: str = "", job_types: list[str] | None = None) -> Level:
     types = _norm(" | ".join(job_types or []))
-    if _has_intern(title) or _JOB_TYPE_INTERN.search(types):
+    if _has_intern(title):
         return Level.internship
     t = _norm(title)
+    # a senior title beats the structured type: some boards tag "Head of ..." as Intern
     if _SENIOR.search(t):
         return Level.senior
+    if _JOB_TYPE_INTERN.search(types):
+        return Level.internship
     if _INTERN_TEXT.search(_norm(text[:500])):
         return Level.internship
     if _ENTRY.search(t) or _ENTRY.search(types):
@@ -112,6 +115,7 @@ EUROPE_COUNTRIES: dict[str, str] = _countries({
     "ES": ["Spain", "Espana"],
     "SE": ["Sweden", "Sverige"],
     "CH": ["Switzerland", "Schweiz", "Suisse", "Svizzera"],
+    "UA": ["Ukraine"],
     "GB": ["United Kingdom", "UK", "Great Britain", "England", "Scotland", "Wales", "Northern Ireland"],
 })
 
@@ -173,6 +177,12 @@ _US_STATES = [
 ]
 _STATE_RE = re.compile(r",\s*(?:" + "|".join(c.upper() for c in _US_STATES) + r")\b")
 _ISO_RE = re.compile(r",\s*(" + "|".join(c.upper() for c in sorted(_EU_ISO)) + r")\b")
+# DE is both Germany and Delaware: a Delaware town, or a US country after it, means the state
+_DELAWARE_RE = re.compile(
+    r"\b(?:wilmington|dover|newark|middletown)\s*,\s*de\b"
+    r"|,\s*de\b(?=\s*,\s*(?:usa|us|united states)\b)",
+    re.IGNORECASE,
+)
 # lookalikes that contain European country words ("england", "wales")
 _LOOKALIKE_RE = re.compile(r"\b(?:new england|new south wales|rhode island|long island)\b")
 _NON_EUROPE_RE = re.compile(
@@ -183,14 +193,14 @@ _NON_EUROPE_RE = re.compile(
 
 def _split(location: str | None) -> tuple[str, bool]:
     """Normalized location without lookalikes, and whether a non-European marker is present."""
-    loc = _norm(location)
-    flagged = bool(_LOOKALIKE_RE.search(loc))
+    loc, delaware = _DELAWARE_RE.subn(" ", _norm(location))
+    flagged = delaware > 0 or bool(_LOOKALIKE_RE.search(loc))
     loc = _LOOKALIKE_RE.sub(" ", loc)
     return loc, flagged or bool(_NON_EUROPE_RE.search(loc)) or bool(_STATE_RE.search(location or ""))
 
 
 def _iso(location: str | None) -> str | None:
-    m = _ISO_RE.search(location or "")
+    m = _ISO_RE.search(_DELAWARE_RE.sub(" ", location or ""))
     if not m:
         return None
     code = m.group(1)

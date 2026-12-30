@@ -93,11 +93,18 @@ def _at(day: date | None, moment: time) -> datetime | None:
 class CuratedSource:
     name = "curated"
 
-    def __init__(self, path: Path):
+    def __init__(self, path: Path, today: date | None = None):
         self.path = path
+        self.today = today
 
     def fetch(self, client: httpx.Client) -> list[Opportunity]:
-        return [self._map(e) for e in load_programs(self.path) if e["active"]]
+        today = self.today or datetime.now(UTC).date()
+        return [
+            self._map(e)
+            for e in load_programs(self.path)
+            # with no deadline, only the start date tells that it is too late; stale-close removes it
+            if e["active"] and not (e["deadline"] is None and e["starts_at"] and e["starts_at"] < today)
+        ]
 
     def _map(self, entry: dict) -> Opportunity:
         internship = entry["kind"] in (Kind.internship, Kind.research)

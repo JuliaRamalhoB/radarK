@@ -175,3 +175,36 @@ def test_open_applications_are_recognised(title):
 ])
 def test_real_openings_are_not_open_applications(title):
     assert not is_open_application(title)
+
+
+@pytest.mark.parametrize(
+    "title, expected",
+    [
+        ("Head of Tax & Accounting (f/m/d)", Level.senior),
+        ("Senior Data Analyst", Level.senior),
+        ("Working Student Lead Generation", Level.internship),
+        ("Intern to the Director", Level.internship),
+        ("Data Team", Level.internship),
+    ],
+)
+def test_senior_title_beats_structured_intern_type(title, expected):
+    assert classify_level(title, job_types=["Intern", "internship"]) == expected
+
+
+@pytest.mark.parametrize(
+    "loc", ["Wilmington, DE", "Wilmington, DE, United States", "Newark, DE", "Austin, DE, USA"]
+)
+def test_delaware_is_not_germany(loc):
+    assert guess_country(loc) is None
+    assert not is_europe_or_worldwide(loc)
+
+
+@pytest.mark.parametrize("loc", ["Freiburg, DE", "Berlin, DE", "Wilmington, DE / Berlin, DE"])
+def test_german_iso_code_still_counts(loc):
+    assert guess_country(loc) == "DE"
+    assert is_europe_or_worldwide(loc)
+
+
+def test_ukraine_is_europe():
+    assert guess_country("Kyiv, Ukraine") == "UA"
+    assert is_europe_or_worldwide("Kyiv, Ukraine")

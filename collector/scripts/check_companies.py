@@ -1,7 +1,6 @@
 """Check that every board in config/companies.toml answers HTTP 200 and report its posting count. Exit 1 otherwise."""
 import sys
 import time
-import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import httpx
@@ -10,12 +9,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from radark.http import make_client  # noqa: E402
-from radark.sources.ats import BOARD_URLS, load_companies  # noqa: E402
+from radark.sources.ats import BOARD_URLS, _personio_feed, load_companies  # noqa: E402
 
 
 def count_postings(ats: str, resp: httpx.Response) -> int:
     if ats == "personio":
-        return len(ET.fromstring(resp.content).findall("position"))
+        return len(_personio_feed(resp.text).findall("position"))
     payload = resp.json()
     if ats == "lever":
         if not isinstance(payload, list):

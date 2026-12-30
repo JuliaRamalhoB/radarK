@@ -7,6 +7,7 @@ import pytest
 from radark import run as run_mod
 from radark.http import SourceError
 from radark.models import Kind, Level, Mode, Opportunity
+from radark.store import JsonStore
 
 NOW = datetime(2026, 12, 29, 12, 0, tzinfo=UTC)
 
@@ -63,7 +64,10 @@ def test_run_isolates_failing_source():
     assert report.saved == 2
     assert "boom" in report.failed
     assert report.per_source == {"ok": 2}
-    assert store.stale_calls == [(["ok"], NOW - timedelta(days=3))]
+    assert store.stale_calls == [
+        (["ok"], NOW - timedelta(days=3)),
+        (["devpost", "remotive"], NOW),
+    ]
     assert store.expired_calls == [NOW]
 
 
@@ -128,3 +132,11 @@ def test_run_drops_open_applications_from_every_source(source):
     report = run_mod.run([FakeSource(source, [real, speculative])], store, NOW, None)
     assert store.upserted == [real]
     assert report.per_source == {source: 1}
+
+
+def test_rows_of_retired_sources_are_closed(tmp_path):
+    store = JsonStore(tmp_path / "s.json")
+    store.upsert([make_opp(1, "devpost"), make_opp(2, "remotive")], NOW - timedelta(hours=6))
+    report = run_mod.run([], store, NOW, httpx.Client())
+    assert report.closed == 2
+    assert {r["status"] for r in store.rows().values()} == {"closed"}

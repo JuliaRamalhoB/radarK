@@ -1,6 +1,6 @@
 import { MAX_PAGE, type Filters } from "./filters";
 import { COUNTRY_NAMES_PT } from "./geo";
-import { buildFeedQuery, type FeedQueryLike } from "./query";
+import { buildFeedQuery, onlyOpen, type FeedQueryLike } from "./query";
 import { createServerSupabase } from "./supabase/server";
 import type { Opportunity } from "./types";
 
@@ -44,15 +44,14 @@ export async function getFeed(f: Filters): Promise<FeedResult> {
   try {
     const supabase = await createServerSupabase();
     const table = () => supabase.from("opportunities");
+    const now = new Date();
     const openCount = (kinds: string[]) =>
-      table()
-        .select("id", { count: "exact", head: true })
-        .eq("status", "open")
-        .in("kind", kinds);
+      onlyOpen(table().select("id", { count: "exact", head: true }), now).in("kind", kinds);
 
     const feedQuery = buildFeedQuery(
       table().select(FEED_COLUMNS, { count: "exact" }) as unknown as FeedQueryLike,
       f,
+      now,
     ) as unknown as PromiseLike<{ data: FeedRow[] | null; count: number | null; error: unknown }>;
 
     const [feed, jobs, events, countries] = await Promise.all([
@@ -60,7 +59,7 @@ export async function getFeed(f: Filters): Promise<FeedResult> {
       openCount(JOB_KINDS),
       openCount(EVENT_KINDS),
       // o PostgREST corta em 1000 linhas; pedimos o máximo de forma explícita (ver fase 2b: mover para um rpc)
-      table().select("country").eq("status", "open").not("country", "is", null).range(0, 999),
+      onlyOpen(table().select("country"), now).not("country", "is", null).range(0, 999),
     ]);
 
     if (feed.error || jobs.error || events.error || countries.error || !feed.data) {

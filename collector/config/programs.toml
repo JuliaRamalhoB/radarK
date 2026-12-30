@@ -1,6 +1,7 @@
 # Programas, hackathons e competições escolhidos à mão. Só páginas oficiais.
 # Prazo e remuneração só quando a página oficial os indica. "checked" é a data em que o
 # endereço respondeu 200 e os factos foram conferidos.
+# deadline: data, ou data e hora com fuso quando a página indica a hora de fecho.
 # active = false: candidaturas fechadas e próxima data desconhecida (não aparece no site).
 # Rever: entradas com prazo passado, e as fechadas quando a nova edição for anunciada.
 
@@ -17,9 +18,9 @@ location = "Brussels, Belgium"
 mode = "onsite"
 pay = "paid"
 pay_detail = "Bolsa mensal, ajustada ao local de colocação"
-deadline = "2027-03-12"
+deadline = 2027-03-12T10:00:00+01:00
 starts_at = "2027-10-01"
-description = "Estágio de cinco meses para diplomados do ensino superior ou profissional. Candidaturas de 15 de fevereiro a 12 de março de 2027; destina-se sobretudo a cidadãos da UE."
+description = "Estágio de cinco meses para diplomados do ensino superior ou profissional. Candidaturas de 15 de fevereiro até às 10h00 (hora de Bruxelas) de 12 de março de 2027; destina-se sobretudo a cidadãos da UE."
 checked = "2026-12-31"
 
 [[program]]
@@ -47,7 +48,7 @@ location = "Frankfurt, Germany"
 mode = "onsite"
 pay = "paid"
 pay_detail = "1170 € por mês (mais para quem tem pelo menos dois anos de doutoramento)"
-description = "Estágios para estudantes e recém-diplomados nacionais de países da UE ou em adesão. As vagas são publicadas por área ao longo do ano."
+description = "Para quem já concluiu pelo menos a licenciatura, com até 12 meses de experiência profissional, nacionais de países da UE ou em adesão. As vagas são publicadas por área ao longo do ano."
 checked = "2026-12-31"
 
 [[program]]
@@ -122,9 +123,9 @@ location = "Geneva, Switzerland"
 mode = "onsite"
 pay = "paid"
 pay_detail = "94 CHF por dia de calendário"
-deadline = "2027-01-21"
+deadline = 2027-01-21T23:59:00+01:00
 starts_at = "2027-06-14"
-description = "Projeto de verão para estudantes de física, engenharia, informática ou matemática com pelo menos seis semestres concluídos."
+description = "Projeto de verão para estudantes de física, engenharia, informática ou matemática com pelo menos seis semestres concluídos. Candidaturas até às 23h59 (hora de Genebra) de 21 de janeiro."
 checked = "2026-12-31"
 
 [[program]]
@@ -138,9 +139,9 @@ location = "Geneva, Switzerland"
 mode = "onsite"
 pay = "paid"
 pay_detail = "3486 CHF líquidos por mês"
-deadline = "2027-03-03"
+deadline = 2027-03-03T23:59:00+01:00
 starts_at = "2027-09-01"
-description = "Estágio de 4 a 12 meses em engenharia mecânica, após três semestres de estudos. Para nacionais de Estados-membros ou associados do CERN, com exclusões indicadas na página."
+description = "Estágio de 4 a 12 meses em engenharia mecânica, após três semestres de estudos. Para nacionais de Estados-membros ou associados do CERN, com exclusões indicadas na página. Candidaturas até às 23h59 (hora de Genebra) de 3 de março."
 checked = "2026-12-31"
 
 [[program]]
@@ -154,9 +155,9 @@ location = "Geneva, Switzerland"
 mode = "onsite"
 pay = "paid"
 pay_detail = "3486 CHF líquidos por mês"
-deadline = "2027-03-03"
+deadline = 2027-03-03T23:59:00+01:00
 starts_at = "2027-09-01"
-description = "Estágio de 2 a 12 meses para estudantes de administração, comunicação, finanças, recursos humanos, direito ou logística, de Estados-membros ou associados do CERN."
+description = "Estágio de 2 a 12 meses para estudantes de administração, comunicação, finanças, recursos humanos, direito ou logística, de Estados-membros ou associados do CERN. Candidaturas até às 23h59 (hora de Genebra) de 3 de março."
 checked = "2026-12-31"
 
 # --- Hackathons e competições ---
@@ -208,7 +209,8 @@ organization = "iGEM Foundation"
 url = "https://competition.igem.org/about/"
 kind = "competition"
 areas = ["ciencias_vida", "engenharia"]
-description = "Competição anual em que equipas, sobretudo universitárias, desenvolvem um projeto de biologia sintética. Confirmar na página o calendário e os custos de inscrição da equipa."
+active = false
+description = "Competição de biologia sintética. Informações da edição atual ainda por confirmar na página oficial."
 checked = "2026-12-31"
 
 [[program]]
@@ -267,7 +269,7 @@ url = "https://www.ilsa.org/jessup/competition-schedule/"
 kind = "competition"
 areas = ["direito"]
 active = false
-description = "Julgamento simulado de direito internacional para equipas de faculdades. A inscrição para 2027 fechou a 20 de novembro de 2026 e tem uma taxa por equipa."
+description = "Julgamento simulado de direito internacional para equipas de faculdades. A inscrição para 2027 fechou a 20 de novembro de 2026. A inscrição da equipa é paga."
 checked = "2026-12-31"
 
 [[program]]
@@ -278,7 +280,7 @@ url = "https://europeanlawmootcourt.eu/"
 kind = "competition"
 areas = ["direito"]
 active = false
-description = "Julgamento simulado de direito da União Europeia para equipas universitárias. O caso sai em setembro e as peças escritas entregam-se até ao fim de novembro."
+description = "Julgamento simulado de direito da União Europeia para equipas universitárias. O caso sai em setembro e as peças escritas entregam-se até ao fim de novembro. A inscrição da equipa é paga."
 checked = "2026-12-31"
 
 [[program]]
@@ -301,5 +303,5 @@ url = "https://sensus.org/"
 kind = "competition"
 areas = ["engenharia", "saude", "ciencias_vida"]
 active = false
-description = "Competição anual em que equipas de universidades desenvolvem biossensores. A edição de 2027 ainda não está anunciada na página."
+description = "Competição anual em que equipas de universidades desenvolvem biossensores. O regulamento de 2027 já saiu, sem datas de inscrição indicadas. A inscrição da equipa é paga."
 checked = "2026-12-31"

@@ -49,6 +49,8 @@ def write(tmp_path, *entries):
         {"url": "ftp://example.org/x"},
         {"url": "example.org"},
         {"deadline": "31/01/2027"},
+        {"deadline": "2027-03-12T10:00:00"},
+        {"starts_at": "2027-03-12T10:00:00+01:00"},
         {"starts_at": "soon"},
         {"checked": "yesterday"},
         {"active": "no"},
@@ -103,6 +105,16 @@ def test_emitted_opportunity_fields(tmp_path):
     assert o.deadline == datetime(2027, 1, 31, 23, 59, 59, tzinfo=UTC)
     assert o.starts_at == datetime(2027, 7, 1, tzinfo=UTC)
     assert o.description == "Estágios de curta duração."
+
+
+def test_deadline_with_closing_hour_is_kept_to_the_minute(tmp_path):
+    path = write(tmp_path, {**ENTRY, "deadline": "2027-03-12T10:00:00+01:00"})
+    (o,) = CuratedSource(path).fetch(None)
+    assert o.deadline == datetime(2027, 3, 12, 9, 0, tzinfo=UTC)
+    store = JsonStore(tmp_path / "s.json")
+    after = datetime(2027, 3, 12, 9, 1, tzinfo=UTC)
+    store.upsert([o], after)
+    assert store.close_expired(after) == 1
 
 
 @pytest.mark.parametrize(

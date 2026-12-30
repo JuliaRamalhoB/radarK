@@ -26,6 +26,17 @@ def _date(value: object, name: str) -> date:
     raise ValueError(f"{name} is not an ISO date: {value!r}")
 
 
+def _deadline(value: object) -> date | datetime:
+    """A date, or a date with the official closing hour and its UTC offset."""
+    if isinstance(value, str) and "T" in value:
+        value = datetime.fromisoformat(value)
+    if isinstance(value, datetime):
+        if value.utcoffset() is None:
+            raise ValueError(f"deadline has an hour but no UTC offset: {value}")
+        return value
+    return _date(value, "deadline")
+
+
 def _validate(raw: dict) -> dict:
     missing = [k for k in REQUIRED if not raw.get(k)]
     if missing:
@@ -44,8 +55,9 @@ def _validate(raw: dict) -> dict:
         raise ValueError(f"url is not http(s): {entry['url']!r}")
     if not isinstance(entry["active"], bool):
         raise ValueError("active must be true or false")
-    for name in ("checked", "deadline", "starts_at"):
+    for name in ("checked", "starts_at"):
         entry[name] = _date(entry[name], name) if name in entry else None
+    entry["deadline"] = _deadline(entry["deadline"]) if "deadline" in entry else None
     return entry
 
 
@@ -65,6 +77,13 @@ def load_programs(path: Path) -> list[dict]:
         seen.add(entry["id"])
         out.append(entry)
     return out
+
+
+def _closes_at(deadline: date | datetime | None) -> datetime | None:
+    if isinstance(deadline, datetime):
+        return deadline.astimezone(UTC)
+    # no official hour: a programme stays open on its deadline date
+    return _at(deadline, time(23, 59, 59))
 
 
 def _at(day: date | None, moment: time) -> datetime | None:
@@ -95,8 +114,7 @@ class CuratedSource:
             mode=entry["mode"],
             level=Level.internship if internship else Level.unknown,
             areas=entry["areas"],
-            # end of day: a programme stays open on its deadline date
-            deadline=_at(entry["deadline"], time(23, 59, 59)),
+            deadline=_closes_at(entry["deadline"]),
             starts_at=_at(entry["starts_at"], time()),
             pay=entry["pay"],
             pay_detail=entry.get("pay_detail"),

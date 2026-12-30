@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+:root {
+  --ink: #121212;
+  --paper: #f4f1ea;
+  --blue: #1d3fd6;
+  --muted: #5b5a55;
+  --grid: rgba(29, 63, 214, 0.13);
+  --grid-strong: rgba(29, 63, 214, 0.24);
+  --sq: 24px;
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-blue: var(--blue);
+  --color-muted: var(--muted);
+  --font-serif: var(--font-young-serif), serif;
+  --font-sans: var(--font-plex-sans), sans-serif;
+  --font-mono: var(--font-plex-mono), monospace;
+}
+
+html,
+body {
+  background-color: var(--paper);
+  color: var(--ink);
+}
+
+body {
+  font-family: var(--font-plex-sans), sans-serif;
+  font-size: 15px;
+  line-height: 24px;
+  /* papel quadriculado: quadrado de 24px, linha mais forte a cada 5 */
+  background-image:
+    linear-gradient(var(--grid-strong) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-strong) 1px, transparent 1px),
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:
+    calc(var(--sq) * 5) calc(var(--sq) * 5),
+    calc(var(--sq) * 5) calc(var(--sq) * 5),
+    var(--sq) var(--sq),
+    var(--sq) var(--sq);
+  background-position: -1px -1px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}

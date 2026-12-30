@@ -6,6 +6,7 @@ type ButtonProps = {
   href?: string;
   onClick?: () => void;
   external?: boolean;
+  fullWidthOnMobile?: boolean;
   children: ReactNode;
 };
 
@@ -15,7 +16,7 @@ const base =
 const variants = {
   // primário: largo (100%) em telas < 640px, nunca quebra o texto em duas linhas
   primary:
-    "w-full sm:w-auto border-blue bg-blue text-white hover:border-ink hover:bg-ink",
+    "border-blue bg-blue text-white hover:border-ink hover:bg-ink",
   outline: "border-ink bg-paper text-ink hover:bg-ink hover:text-paper",
 };
 
@@ -24,9 +25,12 @@ export default function Button({
   href,
   onClick,
   external,
+  fullWidthOnMobile = true,
   children,
 }: ButtonProps) {
-  const className = `${base} ${variants[variant]}`;
+  const wide =
+    variant === "primary" && fullWidthOnMobile ? "w-full sm:w-auto " : "";
+  const className = `${base} ${wide}${variants[variant]}`;
 
   if (href && external) {
     return (

@@ -32,7 +32,7 @@ describe("toMarkers", () => {
     ]);
     expect(m).toHaveLength(1);
     expect(m[0].location).toEqual(CITY_COORDS.paris);
-    expect(m[0].size).toBeCloseTo(0.03 + 0.01 * Math.sqrt(5));
+    expect(m[0].size).toBeCloseTo(0.02 + 0.004 * Math.sqrt(5));
   });
   it("falls back to country centroid, drops unknown", () => {
     const m = toMarkers([
@@ -42,9 +42,12 @@ describe("toMarkers", () => {
     ]);
     expect(m).toHaveLength(1);
     expect(m[0].location).toEqual(COUNTRY_COORDS.PT);
-    expect(m[0].size).toBeCloseTo(0.03 + 0.01 * Math.sqrt(2));
+    expect(m[0].size).toBeCloseTo(0.02 + 0.004 * Math.sqrt(2));
   });
-  it("caps size at 0.1", () => {
-    expect(toMarkers([{ country: "GB", city: "London", count: 10000 }])[0].size).toBe(0.1);
+  it("keeps sizes between 0.02 and 0.05 so nearby cities stay distinct", () => {
+    expect(toMarkers([{ country: "GB", city: "London", count: 10000 }])[0].size).toBe(0.05);
+    const one = toMarkers([{ country: "FR", city: "Paris", count: 1 }])[0].size;
+    expect(one).toBeGreaterThanOrEqual(0.02);
+    expect(one).toBeLessThan(0.03);
   });
 });

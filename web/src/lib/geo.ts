@@ -119,6 +119,7 @@ export function toMarkers(points: RadarStats["points"]): Marker[] {
   }
   return [...merged.values()].map(({ location, count }) => ({
     location: [location[0], location[1]],
-    size: Math.min(0.1, 0.03 + 0.01 * Math.sqrt(count)),
+    // 0.02–0.05: pequenos o bastante para cidades vizinhas não virarem uma mancha só
+    size: Math.min(0.05, 0.02 + 0.004 * Math.sqrt(count)),
   }));
 }

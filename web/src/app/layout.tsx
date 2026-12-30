@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   description: "Estágios e hackathons que encaixam em você.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="pt-BR"

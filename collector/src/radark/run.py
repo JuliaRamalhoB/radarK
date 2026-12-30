@@ -10,7 +10,14 @@ from dotenv import load_dotenv
 
 from radark.http import make_client
 from radark.sources.arbeitnow import ArbeitnowSource
-from radark.sources.ats import AshbySource, GreenhouseSource, LeverSource, load_companies
+from radark.sources.ats import (
+    AshbySource,
+    GreenhouseSource,
+    LeverSource,
+    PersonioSource,
+    RecruiteeSource,
+    load_companies,
+)
 from radark.sources.base import Source
 from radark.store import JsonStore, Store, SupabaseStore, dedupe
 
@@ -20,7 +27,7 @@ COLLECTOR_DIR = Path(__file__).resolve().parents[2]
 DEFAULT_COMPANIES = COLLECTOR_DIR / "config" / "companies.toml"
 DEFAULT_OUT = COLLECTOR_DIR / "out" / "opportunities.json"
 # Direct sources first so dedupe keeps the original over aggregator copies.
-SOURCE_ORDER = ["greenhouse", "lever", "ashby", "arbeitnow"]
+SOURCE_ORDER = ["greenhouse", "lever", "ashby", "personio", "recruitee", "arbeitnow"]
 STALE_AFTER = timedelta(days=3)
 
 
@@ -38,6 +45,8 @@ def build_sources(names: list[str], companies_path: Path) -> list[Source]:
         "greenhouse": lambda: GreenhouseSource([c for c in companies if c.ats == "greenhouse"]),
         "lever": lambda: LeverSource([c for c in companies if c.ats == "lever"]),
         "ashby": lambda: AshbySource([c for c in companies if c.ats == "ashby"]),
+        "personio": lambda: PersonioSource([c for c in companies if c.ats == "personio"]),
+        "recruitee": lambda: RecruiteeSource([c for c in companies if c.ats == "recruitee"]),
         "arbeitnow": lambda: ArbeitnowSource(),
     }
     return [factories[n]() for n in SOURCE_ORDER if n in names]

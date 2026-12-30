@@ -2,16 +2,17 @@ import logging
 import re
 import time
 import tomllib
+import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Literal, get_args
+from typing import Any, Literal, get_args
 
 import httpx
 
 from radark.area import AREAS
 from radark.classify import classify_level, detect_mode, guess_country, is_europe_or_worldwide
-from radark.http import SourceError, get_json
+from radark.http import SourceError, get_json, get_text
 from radark.models import Kind, Level, Opportunity
 from radark.pay import detect_pay
 from radark.text import html_to_text
@@ -90,7 +91,10 @@ class _BoardSource:
     def __init__(self, companies: list[Company]):
         self.companies = companies
 
-    def _items(self, payload) -> list[dict]:
+    def _payload(self, client: httpx.Client, url: str) -> Any:
+        return get_json(client, url, timeout=BOARD_TIMEOUT)
+
+    def _items(self, payload) -> list:
         raise NotImplementedError
 
     def _map(self, company: Company, raw: dict) -> Opportunity | None:
@@ -103,7 +107,7 @@ class _BoardSource:
             if i:
                 time.sleep(1)
             try:
-                payload = get_json(client, self.url_template.format(token=company.token), timeout=BOARD_TIMEOUT)
+                payload = self._payload(client, self.url_template.format(token=company.token))
                 raws = self._items(payload)
             except (SourceError, KeyError, ValueError, AttributeError, TypeError) as e:
                 failed += 1
@@ -256,6 +260,147 @@ class AshbySource(_BoardSource):
             level=level,
             tags=company.areas + ([department] if department else []),
             posted_at=_parse_iso(raw.get("publishedAt")),
+            pay=pay,
+            pay_detail=pay_detail,
+        )
+
+
+_PERSONIO_INTERN = {"intern": "internship", "trainee": "internship", "working_student": "working student"}
+
+
+def _personio_feed(text: str) -> ET.Element:
+    if "<!DOCTYPE" in text or "<!ENTITY" in text:
+        raise ValueError("XML with DOCTYPE or ENTITY declarations is rejected")
+    try:
+        root = ET.fromstring(text)
+    except ET.ParseError as e:
+        raise ValueError(f"invalid XML: {e}") from e
+    if root.tag != "workzag-jobs":
+        raise ValueError(f"unexpected Personio root element {root.tag!r}")
+    return root
+
+
+def _personio_description(position: ET.Element) -> str:
+    values = position.findall("jobDescriptions/jobDescription/value")
+    return html_to_text("\n\n".join(v.text.strip() for v in values if v.text and v.text.strip()))
+
+
+class PersonioSource(_BoardSource):
+    name = "personio"
+    url_template = BOARD_URLS["personio"]
+
+    def _payload(self, client: httpx.Client, url: str) -> ET.Element:
+        root = _personio_feed(get_text(client, url, timeout=BOARD_TIMEOUT))
+        empty = [p for p in root.findall("position") if not _personio_description(p)]
+        if not empty:
+            return root
+        # The default feed only has the texts written in the account's default language.
+        time.sleep(1)
+        try:
+            english = _personio_feed(get_text(client, f"{url}?language=en", timeout=BOARD_TIMEOUT))
+        except (SourceError, ValueError) as e:
+            log.warning("%s: no English descriptions from %s: %s", self.name, url, e)
+            return root
+        by_id = {p.findtext("id"): p.find("jobDescriptions") for p in english.findall("position")}
+        for position in empty:
+            descriptions = by_id.get(position.findtext("id"))
+            if descriptions is not None:
+                for old in position.findall("jobDescriptions"):
+                    position.remove(old)
+                position.append(descriptions)
+        return root
+
+    def _items(self, payload: ET.Element) -> list[ET.Element]:
+        return payload.findall("position")
+
+    def _map(self, company: Company, raw: ET.Element) -> Opportunity | None:
+        job_id, title = raw.findtext("id"), raw.findtext("name")
+        if not job_id or not title:
+            raise ValueError("position without id or name")
+        description = _personio_description(raw)
+        job_types = [_PERSONIO_INTERN.get(raw.findtext("employmentType"), "")]
+        if raw.findtext("seniority") in ("entry-level", "student"):
+            job_types.append("entry-level")
+        level = classify_level(title, description, job_types)
+        offices = [o.text for o in raw.findall("office") + raw.findall("additionalOffices/office") if o.text]
+        location = ", ".join(offices) or None
+        if not is_europe_or_worldwide(location):
+            # e.g. "Remote - US" next to a European office: keep only the offices that qualify
+            location = ", ".join(o for o in offices if is_europe_or_worldwide(o)) or location
+        if not _wanted(level, location):
+            return None
+        pay, pay_detail = detect_pay(description)
+        department = raw.findtext("department")
+        return Opportunity.build(
+            source=self.name,
+            source_id=f"{company.token}:{job_id}",
+            kind=_kind(level),
+            title=title,
+            organization=company.name,
+            description=description,
+            url=f"https://{company.token}.jobs.personio.de/job/{job_id}",
+            location=location,
+            country=guess_country(location),
+            mode=detect_mode(None, location),
+            level=level,
+            tags=company.areas + ([department] if department else []),
+            posted_at=_parse_iso(raw.findtext("createdAt")),
+            pay=pay,
+            pay_detail=pay_detail,
+        )
+
+
+def _place(entry: dict) -> str | None:
+    return ", ".join(p for p in (entry.get("city"), entry.get("country")) if p) or None
+
+
+class RecruiteeSource(_BoardSource):
+    name = "recruitee"
+    url_template = BOARD_URLS["recruitee"]
+
+    def _items(self, payload) -> list[dict]:
+        offers = payload["offers"]
+        if not isinstance(offers, list):
+            raise TypeError("unexpected Recruitee payload")
+        return offers
+
+    def _map(self, company: Company, raw: dict) -> Opportunity | None:
+        title = raw["title"]
+        description = html_to_text((raw.get("description") or "") + (raw.get("requirements") or ""))
+        job_types = []
+        if raw.get("employment_type_code") == "internship":
+            job_types.append("internship")
+        experience = raw.get("experience_code") or ""
+        if experience == "entry_level" or experience.startswith("student"):
+            job_types.append("entry-level")
+        level = classify_level(title, description, job_types)
+        remote = raw.get("remote") is True
+        location = raw.get("location") or _place(raw) or ("Remote" if remote else None)
+        if not is_europe_or_worldwide(location):
+            others = (_place(entry) for entry in raw.get("locations") or [])
+            location = next((o for o in others if o and is_europe_or_worldwide(o)), location)
+        if not _wanted(level, location):
+            return None
+        flags = (("hybrid", "hybrid"), ("remote", "remote"), ("on_site", "onsite"))
+        workplace = next((mode for key, mode in flags if raw.get(key) is True), None)
+        pay, pay_detail = detect_pay(description)
+        department = raw.get("department")
+        published = raw.get("published_at")
+        return Opportunity.build(
+            source=self.name,
+            source_id=f"{company.token}:{raw['id']}",
+            kind=_kind(level),
+            title=title,
+            organization=company.name,
+            description=description,
+            url=raw["careers_url"],
+            location=location,
+            country=guess_country(location),
+            mode=detect_mode(remote, location, workplace),
+            level=level,
+            tags=company.areas + ([department] if department else []),
+            # "2026-12-01 13:20:09 UTC"
+            posted_at=_parse_iso(published.replace(" UTC", "+00:00")) if published else None,
             pay=pay,
             pay_detail=pay_detail,
         )

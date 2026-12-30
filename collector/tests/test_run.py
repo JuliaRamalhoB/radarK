@@ -116,5 +116,5 @@ def test_build_sources_survives_bad_company_entry(tmp_path):
         encoding="utf-8",
     )
     sources = run_mod.build_sources(run_mod.SOURCE_ORDER, cfg)
-    assert [s.name for s in sources] == ["greenhouse", "lever", "ashby", "arbeitnow"]
+    assert [s.name for s in sources] == run_mod.SOURCE_ORDER
     assert [c.name for c in sources[1].companies] == ["Good"]

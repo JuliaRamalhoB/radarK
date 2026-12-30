@@ -13,7 +13,9 @@ Um coletor em Python que corre de 6 em 6 horas e guarda tudo numa base de dados 
 
 Cada vaga indica se é **remunerada, não remunerada ou desconhecida** (com o valor, quando o anúncio o diz). Hackathons mostram o prêmio.
 
-Só ficam vagas de estágio ou nível inicial. Hackathons ficam sempre. Vagas remotas do mundo todo e presenciais na Europa. O site (com o globo a girar, em preto, off-white e azul) vem na fase 2.
+**Áreas:** cada oportunidade recebe automaticamente uma ou mais áreas (por exemplo, tecnologia ou biotecnologia), que servem de filtro no site.
+
+Só ficam vagas de estágio ou nível inicial. Hackathons ficam sempre. Vagas remotas do mundo todo e presenciais na Europa. O site (com o globo a girar, em preto, off-white e azul) é a fase 2, descrita abaixo.
 
 ## Como rodar localmente (Windows)
 
@@ -41,7 +43,7 @@ Para gravar no Supabase a partir do seu computador, copie `collector/.env.exampl
 
 1. Crie uma conta em https://supabase.com e um projeto novo (plano Free). Em região, escolha **EU (Frankfurt)**.
 2. No menu, abra **SQL Editor** e clique em **New query**.
-3. Para cada ficheiro da pasta `supabase/migrations/`, por ordem (`20261229000000_opportunities.sql`, depois `20261229000100_pay.sql`, depois `20261229000200_grants.sql`), copie todo o conteúdo, cole no editor e clique em **Run**.
+3. Para cada ficheiro da pasta `supabase/migrations/`, por ordem (`20261229000000_opportunities.sql`, `20261229000100_pay.sql`, `20261229000200_grants.sql`, `20261230000000_areas.sql` e `20261230000100_access.sql`), copie todo o conteúdo, cole no editor e clique em **Run**.
 4. Copie dois valores:
    - o **Project URL** (em **Project Settings → Data API**, ou no botão **Connect** no topo);
    - uma chave secreta, em **Project Settings → API Keys**. Nos painéis novos, use a **secret key** (começa por `sb_secret_…`; se não existir, clique em criar uma). A chave antiga **service_role** continua a funcionar e fica no separador **Legacy API keys**. Qualquer uma das duas serve como `SUPABASE_SERVICE_ROLE_KEY`.
@@ -57,13 +59,65 @@ Para gravar no Supabase a partir do seu computador, copie `collector/.env.exampl
 
 **Atenção:** em repositórios públicos, o GitHub desliga os workflows agendados depois de 60 dias sem atividade no repositório (sem commits, por exemplo). Se a coleta parar, abra **Actions → collect** e clique em **Enable workflow** (e depois em **Run workflow** para correr logo). Qualquer commit no repositório também reinicia a contagem.
 
+## Site (Vercel)
+
+O site fica na pasta `web/` (Next.js). O login é com Google e só entram pessoas cuja conta de email esteja na lista de convidados. Faça os passos pela ordem. Nos endereços abaixo, `<project-ref>` é o código do seu projeto Supabase e `<seu-site>.vercel.app` é o endereço que a Vercel lhe der.
+
+### 1. Login com Google (Google Cloud + Supabase)
+
+1. Em https://console.cloud.google.com crie um projeto novo chamado `radark`.
+2. Menu **APIs e serviços → Ecrã de consentimento OAuth** (OAuth consent screen). Escolha **Externo** (External), nome da aplicação `RadarK`, o seu email como contacto, e guarde.
+3. **Credenciais → Criar credenciais → ID de cliente OAuth** e escolha o tipo **Aplicação Web**. Em **URIs de redirecionamento autorizados** acrescente `https://<project-ref>.supabase.co/auth/v1/callback`. Clique em criar e copie o **Client ID** e o **Client Secret**.
+4. No Supabase: **Authentication → Sign In / Providers → Google**. Ative, cole o Client ID e o Client Secret e guarde.
+
+### 2. Publicar na Vercel (grátis)
+
+1. Em https://vercel.com crie conta com **Continue with GitHub** (plano Hobby, grátis).
+2. Clique em **Add New… → Project** e importe o repositório `radarK`.
+3. Em **Root Directory** escolha `web`. A Vercel deteta sozinha que é Next.js.
+4. Abra **Environment Variables** e crie duas variáveis:
+   - `NEXT_PUBLIC_SUPABASE_URL`: o Project URL do Supabase (`https://<project-ref>.supabase.co`)
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: a chave publicável, em Supabase **Project Settings → API Keys** (começa por `sb_publishable_…`). Esta chave é pública por desenho; a secreta (`sb_secret_…`) **nunca** vai para a Vercel.
+5. Clique em **Deploy**. No fim, copie o endereço do site (`https://<seu-site>.vercel.app`).
+
+### 3. Dizer ao Supabase onde está o site
+
+No Supabase: **Authentication → URL Configuration**.
+
+- **Site URL**: `https://<seu-site>.vercel.app`
+- **Redirect URLs**: acrescente `https://<seu-site>.vercel.app/auth/callback` e `http://localhost:3000/auth/callback`
+
+### 4. Convidar amigos
+
+Só entra quem estiver na lista. No Supabase: **Table Editor → `allowed_emails` → Insert → Insert row**, escreva o email em **minúsculas** e guarde. Para tirar o acesso, apague a linha.
+
+### 5. Correr o site no seu computador
+
+No PowerShell, na pasta do projeto:
+
+```powershell
+cd web
+copy .env.example .env.local
+```
+
+Abra `.env.local` e preencha os dois valores (os mesmos da Vercel). Depois:
+
+```powershell
+npm install
+npm run dev
+```
+
+O site abre em http://localhost:3000. O `.env.local` nunca vai para o GitHub.
+
+**Nota sobre o OneDrive:** se a pasta do projeto estiver dentro do OneDrive, ele pode restaurar ficheiros apagados e fazer reaparecer a pasta `web/public`. Ela não é usada: se aparecer, apague-a.
+
 ## Aviso importante
 
 **Nunca** coloque a chave secreta (`sb_secret_…` ou `service_role`) no código, em ficheiros do repositório ou no site. Ela dá acesso total à base de dados. Guarde-a só nos Secrets do GitHub. O repositório é público, por isso qualquer coisa que entre nele fica visível a todos.
 
 ## Próximas fases
 
-- Fase 2: site com feed, filtros e link para a vaga original; login com Google.
+- Fase 2: site com feed, filtros e link para a vaga original; login com Google (ver "Site (Vercel)").
 - Fase 3: perfil, CV, idiomas exigidos como filtro, tradução das vagas para português e match explicado.
 - Fase 4: notificações no Telegram.
 - Fase 5: mais fontes.

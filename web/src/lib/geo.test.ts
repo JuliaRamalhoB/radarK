@@ -1,0 +1,43 @@
+import { describe, expect, it } from "vitest";
+import { CITY_COORDS, COUNTRY_COORDS, COUNTRY_NAMES_PT, toMarkers } from "./geo";
+
+describe("geo tables", () => {
+  it("has enough cities and 40 countries with names", () => {
+    expect(Object.keys(CITY_COORDS).length).toBeGreaterThanOrEqual(80);
+    expect(Object.keys(COUNTRY_COORDS)).toHaveLength(40);
+    expect(Object.keys(COUNTRY_NAMES_PT).sort()).toEqual(Object.keys(COUNTRY_COORDS).sort());
+  });
+  it("Portuguese names", () => {
+    expect(COUNTRY_NAMES_PT.FR).toBe("França");
+    expect(COUNTRY_NAMES_PT.GB).toBe("Reino Unido");
+    expect(COUNTRY_NAMES_PT.DE).toBe("Alemanha");
+  });
+  it("city keys are lowercase", () => {
+    for (const k of Object.keys(CITY_COORDS)) expect(k).toBe(k.toLowerCase());
+  });
+});
+
+describe("toMarkers", () => {
+  it("merges the same city regardless of whitespace/case", () => {
+    const m = toMarkers([
+      { country: "FR", city: "Paris", count: 4 },
+      { country: "FR", city: "Paris ", count: 1 },
+    ]);
+    expect(m).toHaveLength(1);
+    expect(m[0].location).toEqual(CITY_COORDS.paris);
+    expect(m[0].size).toBeCloseTo(0.03 + 0.01 * Math.sqrt(5));
+  });
+  it("falls back to country centroid, drops unknown", () => {
+    const m = toMarkers([
+      { country: "PT", city: null, count: 1 },
+      { country: "PT", city: "Nowhereville", count: 1 },
+      { country: "ZZ", city: null, count: 3 },
+    ]);
+    expect(m).toHaveLength(1);
+    expect(m[0].location).toEqual(COUNTRY_COORDS.PT);
+    expect(m[0].size).toBeCloseTo(0.03 + 0.01 * Math.sqrt(2));
+  });
+  it("caps size at 0.1", () => {
+    expect(toMarkers([{ country: "GB", city: "London", count: 10000 }])[0].size).toBe(0.1);
+  });
+});

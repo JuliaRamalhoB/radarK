@@ -1,4 +1,4 @@
-import type { Filters } from "./filters";
+import { MAX_PAGE, type Filters } from "./filters";
 import { COUNTRY_NAMES_PT } from "./geo";
 import { buildFeedQuery, type FeedQueryLike } from "./query";
 import { createServerSupabase } from "./supabase/server";
@@ -59,7 +59,8 @@ export async function getFeed(f: Filters): Promise<FeedResult> {
       feedQuery,
       openCount(JOB_KINDS),
       openCount(EVENT_KINDS),
-      table().select("country").eq("status", "open").not("country", "is", null),
+      // o PostgREST corta em 1000 linhas; pedimos o máximo de forma explícita (ver fase 2b: mover para um rpc)
+      table().select("country").eq("status", "open").not("country", "is", null).range(0, 999),
     ]);
 
     if (feed.error || jobs.error || events.error || countries.error || !feed.data) {
@@ -68,7 +69,7 @@ export async function getFeed(f: Filters): Promise<FeedResult> {
     const rows = feed.data;
     return {
       rows,
-      hasMore: (feed.count ?? 0) > rows.length,
+      hasMore: (feed.count ?? 0) > rows.length && f.page < MAX_PAGE,
       counts: { estagios: jobs.count ?? 0, eventos: events.count ?? 0 },
       countries: countryOptions(
         (countries.data as { country: string | null }[]).map((r) => r.country),

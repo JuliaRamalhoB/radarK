@@ -10,7 +10,8 @@ import NotInvited from "@/components/NotInvited";
 import { getAccess } from "@/lib/access";
 import { areaLabel } from "@/lib/areas";
 import { ctaLabel, payBadge } from "@/lib/badges";
-import { parseDetailId } from "@/lib/ids";
+import { parseDetailId, safeHref } from "@/lib/ids";
+import { tidyDescription } from "@/lib/text";
 import { createServerSupabase } from "@/lib/supabase/server";
 import type { Opportunity, WorkMode } from "@/lib/types";
 
@@ -102,11 +103,13 @@ export default async function DetailPage({ params }: { params: Promise<{ id: str
             Esta oportunidade já não está aberta.
           </p>
         )}
-        <div className="mt-6">
-          <Button variant="primary" href={o.url} external>
-            {ctaLabel(o.kind)}
-          </Button>
-        </div>
+        {safeHref(o.url) && (
+          <div className="mt-6">
+            <Button variant="primary" href={safeHref(o.url)!} external>
+              {ctaLabel(o.kind)}
+            </Button>
+          </div>
+        )}
         <dl className="mt-10 grid max-w-[70ch] grid-cols-[max-content_1fr] gap-x-6 gap-y-2 border-t-2 border-ink pt-6 font-mono text-[13px]">
           {facts.map(([k, v]) => (
             <div key={k} className="contents">
@@ -116,7 +119,7 @@ export default async function DetailPage({ params }: { params: Promise<{ id: str
           ))}
         </dl>
         <div className="mt-10 max-w-[70ch] border-t-[1.5px] border-ink pt-6 whitespace-pre-line">
-          {o.description}
+          {tidyDescription(o.description)}
         </div>
       </main>
     </div>

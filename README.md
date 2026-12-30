@@ -13,7 +13,7 @@ Um coletor em Python que corre de 6 em 6 horas e guarda tudo numa base de dados 
 
 Cada vaga indica se é **remunerada, não remunerada ou desconhecida** (com o valor, quando o anúncio o diz). Hackathons mostram o prêmio.
 
-**Áreas:** cada oportunidade recebe automaticamente uma ou mais áreas (por exemplo, tecnologia ou biotecnologia), que servem de filtro no site.
+**Áreas:** cada oportunidade recebe automaticamente uma ou mais áreas (Tecnologia, Direito, Saúde, Design e outras, 11 no total), e no site você escolhe as áreas que quer ver no filtro **Área**.
 
 Só ficam vagas de estágio ou nível inicial. Hackathons ficam sempre. Vagas remotas do mundo todo e presenciais na Europa. O site (com o globo a girar, em preto, off-white e azul) é a fase 2, descrita abaixo.
 
@@ -101,7 +101,7 @@ cd web
 copy .env.example .env.local
 ```
 
-Abra `.env.local` e preencha os dois valores (os mesmos da Vercel). Depois:
+Abra `.env.local` e preencha os dois valores (os mesmos da Vercel). Instale o Node.js (versão 22 ou mais recente, em https://nodejs.org). Depois:
 
 ```powershell
 npm install

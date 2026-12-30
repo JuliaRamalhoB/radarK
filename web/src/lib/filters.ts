@@ -18,7 +18,8 @@ export type Filters = {
 type SearchInput = URLSearchParams | Record<string, string | string[] | undefined>;
 
 const MODES: readonly ModeFilter[] = ["remoto", "presencial", "hibrido"];
-const MAX_PAGE = 50;
+// 33 páginas x 30 linhas = 990: o PostgREST devolve no máximo 1000 linhas por pedido
+export const MAX_PAGE = 33;
 
 function all(sp: SearchInput, key: string): string[] {
   if (sp instanceof URLSearchParams) return sp.getAll(key);

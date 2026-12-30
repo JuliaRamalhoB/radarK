@@ -22,8 +22,8 @@ describe("parseFilters", () => {
       paidOnly: true, q: "ai", sort: "prazo", page: 3,
     });
   });
-  it("clamps page to 1..50", () => {
-    expect(parseFilters({ page: "999" }).page).toBe(50);
+  it("clamps page to 1..33", () => {
+    expect(parseFilters({ page: "999" }).page).toBe(33);
     expect(parseFilters({ page: "0" }).page).toBe(1);
   });
   it("accepts URLSearchParams with repeated areas", () => {

@@ -5,7 +5,7 @@ import { ctaLabel, payBadge } from "@/lib/badges";
 import { deadlinePt, relativePt } from "@/lib/dates";
 import type { FeedRow } from "@/lib/feed";
 import { COUNTRY_NAMES_PT } from "@/lib/geo";
-import { detailHref } from "@/lib/ids";
+import { detailHref, safeHref } from "@/lib/ids";
 import type { Kind, WorkMode } from "@/lib/types";
 import PayBadge from "./PayBadge";
 
@@ -62,9 +62,11 @@ export default function OpportunityRow({ row, now }: { row: FeedRow; now: Date }
       </div>
       <PayBadge badge={payBadge(row)} />
       <div className="flex min-[900px]:justify-end">
-        <Button variant="primary" href={row.url} external>
-          {ctaLabel(row.kind)}
-        </Button>
+        {safeHref(row.url) && (
+          <Button variant="primary" href={safeHref(row.url)!} external>
+            {ctaLabel(row.kind)}
+          </Button>
+        )}
       </div>
     </li>
   );

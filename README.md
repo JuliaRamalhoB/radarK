@@ -68,7 +68,8 @@ O site fica na pasta `web/` (Next.js). O login é com Google e só entram pessoa
 1. Em https://console.cloud.google.com crie um projeto novo chamado `radark`.
 2. Menu **APIs e serviços → Ecrã de consentimento OAuth** (OAuth consent screen). Escolha **Externo** (External), nome da aplicação `RadarK`, o seu email como contacto, e guarde.
 3. **Credenciais → Criar credenciais → ID de cliente OAuth** e escolha o tipo **Aplicação Web**. Em **URIs de redirecionamento autorizados** acrescente `https://<project-ref>.supabase.co/auth/v1/callback`. Clique em criar e copie o **Client ID** e o **Client Secret**.
-4. No Supabase: **Authentication → Sign In / Providers → Google**. Ative, cole o Client ID e o Client Secret e guarde.
+4. Publique a aplicação, senão só você consegue entrar: no Google Cloud, em **Google Auth Platform → Audience** (Público-alvo), clique em **Publish app** (Publicar aplicação) e confirme. Como o RadarK só pede os dados básicos (email e perfil), não precisa de verificação da Google. Alternativa: deixar em modo **Testing** e acrescentar cada amigo em **Test users** (limite de 100 e o acesso expira ao fim de 7 dias).
+5. No Supabase: **Authentication → Sign In / Providers → Google**. Ative, cole o Client ID e o Client Secret e guarde.
 
 ### 2. Publicar na Vercel (grátis)
 

@@ -1,0 +1,305 @@
+# Programas, hackathons e competições escolhidos à mão. Só páginas oficiais.
+# Prazo e remuneração só quando a página oficial os indica. "checked" é a data em que o
+# endereço respondeu 200 e os factos foram conferidos.
+# active = false: candidaturas fechadas e próxima data desconhecida (não aparece no site).
+# Rever: entradas com prazo passado, e as fechadas quando a nova edição for anunciada.
+
+# --- Estágios e investigação ---
+
+[[program]]
+id = "ec-blue-book"
+title = "Estágio Blue Book na Comissão Europeia (sessão de outubro de 2027)"
+organization = "Comissão Europeia"
+url = "https://traineeships.ec.europa.eu/about/calendar-sessions_en"
+kind = "internship"
+areas = ["direito", "negocios", "ciencias_exatas", "ciencias_vida", "engenharia", "educacao_social"]
+location = "Brussels, Belgium"
+mode = "onsite"
+pay = "paid"
+pay_detail = "Bolsa mensal, ajustada ao local de colocação"
+deadline = "2027-03-12"
+starts_at = "2027-10-01"
+description = "Estágio de cinco meses para diplomados do ensino superior ou profissional. Candidaturas de 15 de fevereiro a 12 de março de 2027; destina-se sobretudo a cidadãos da UE."
+checked = "2026-12-31"
+
+[[program]]
+id = "cjeu-traineeships"
+title = "Estágios no Tribunal de Justiça da União Europeia"
+organization = "Tribunal de Justiça da UE"
+url = "https://curia.europa.eu/site/jcms/d2_5152/en/"
+kind = "internship"
+areas = ["direito"]
+location = "Luxembourg"
+mode = "onsite"
+pay = "paid"
+pay_detail = "Cerca de 2400 € por mês"
+description = "Estágios para recém-diplomados, em Direito e noutras áreas. Para a sessão que começa em outubro, as candidaturas abrem entre fevereiro e abril."
+checked = "2026-12-31"
+
+[[program]]
+id = "ecb-traineeships"
+title = "Estágios no Banco Central Europeu"
+organization = "Banco Central Europeu"
+url = "https://www.ecb.europa.eu/careers/what-we-offer/traineeship/html/index.en.html"
+kind = "internship"
+areas = ["negocios", "direito", "ciencias_exatas", "tecnologia"]
+location = "Frankfurt, Germany"
+mode = "onsite"
+pay = "paid"
+pay_detail = "1170 € por mês (mais para quem tem pelo menos dois anos de doutoramento)"
+description = "Estágios para estudantes e recém-diplomados nacionais de países da UE ou em adesão. As vagas são publicadas por área ao longo do ano."
+checked = "2026-12-31"
+
+[[program]]
+id = "who-internships"
+title = "Estágios na Organização Mundial da Saúde"
+organization = "Organização Mundial da Saúde"
+url = "https://www.who.int/careers/internship-programme"
+kind = "internship"
+areas = ["saude", "ciencias_vida", "educacao_social"]
+pay_detail = "Subsídio de subsistência para quem precisa de apoio financeiro"
+description = "Estágios em áreas técnicas e administrativas para estudantes com pelo menos 20 anos. As vagas são publicadas ao longo do ano, cada uma com o seu prazo."
+checked = "2026-12-31"
+
+[[program]]
+id = "unicef-internships"
+title = "Estágios na UNICEF"
+organization = "UNICEF"
+url = "https://www.unicef.org/careers/internships"
+kind = "internship"
+areas = ["educacao_social", "saude"]
+pay = "paid"
+pay_detail = "Bolsa mensal"
+description = "Estágios de 6 a 26 semanas para estudantes e diplomados há menos de dois anos, com pelo menos 18 anos. Há vagas ao longo de todo o ano."
+checked = "2026-12-31"
+
+[[program]]
+id = "embl-internships"
+title = "Estágios para estudantes no EMBL"
+organization = "Laboratório Europeu de Biologia Molecular (EMBL)"
+url = "https://www.embl.org/careers/internships/"
+kind = "internship"
+areas = ["ciencias_vida", "ciencias_exatas", "saude", "tecnologia"]
+description = "Estágios para estudantes de licenciatura em biologia, química, física, matemática, medicina, informática e engenharia. Ver as vagas abertas na página."
+checked = "2026-12-31"
+
+[[program]]
+id = "amgen-scholars-europe"
+title = "Amgen Scholars Europe (investigação de verão 2027)"
+organization = "Amgen Scholars"
+url = "https://amgenscholars.com/europe-programme/"
+kind = "research"
+areas = ["ciencias_vida", "saude", "ciencias_exatas"]
+mode = "onsite"
+deadline = "2027-02-01"
+description = "Investigação de verão em cinco instituições europeias para estudantes de licenciatura na Europa interessados em doutoramento. O apoio financeiro varia conforme a instituição."
+checked = "2026-12-31"
+
+[[program]]
+id = "desy-summer-student"
+title = "Programa de estudantes de verão do DESY 2027"
+organization = "DESY"
+url = "https://summerstudents.desy.de/"
+kind = "research"
+areas = ["ciencias_exatas", "engenharia", "tecnologia"]
+location = "Hamburg, Germany"
+mode = "onsite"
+pay = "paid"
+pay_detail = "28,50 € por dia e reembolso pelo menos parcial da viagem"
+deadline = "2027-01-31"
+starts_at = "2027-07-20"
+description = "Sete semanas e meia de investigação em Hamburgo ou Zeuthen, sobretudo para estudantes de física no fim da licenciatura ou em mestrado."
+checked = "2026-12-31"
+
+[[program]]
+id = "cern-summer-student"
+title = "CERN Summer Student Programme 2027"
+organization = "CERN"
+url = "https://careers.cern/jobs/cern-summer-student-programme-2026-member-and-non-member-state/"
+kind = "internship"
+areas = ["ciencias_exatas", "engenharia", "tecnologia"]
+location = "Geneva, Switzerland"
+mode = "onsite"
+pay = "paid"
+pay_detail = "94 CHF por dia de calendário"
+deadline = "2027-01-21"
+starts_at = "2027-06-14"
+description = "Projeto de verão para estudantes de física, engenharia, informática ou matemática com pelo menos seis semestres concluídos."
+checked = "2026-12-31"
+
+[[program]]
+id = "cern-technical-student"
+title = "CERN Technical Studentship 2027 (engenharia mecânica)"
+organization = "CERN"
+url = "https://careers.cern/jobs/tsc-me/"
+kind = "internship"
+areas = ["engenharia"]
+location = "Geneva, Switzerland"
+mode = "onsite"
+pay = "paid"
+pay_detail = "3486 CHF líquidos por mês"
+deadline = "2027-03-03"
+starts_at = "2027-09-01"
+description = "Estágio de 4 a 12 meses em engenharia mecânica, após três semestres de estudos. Para nacionais de Estados-membros ou associados do CERN, com exclusões indicadas na página."
+checked = "2026-12-31"
+
+[[program]]
+id = "cern-administrative-student"
+title = "CERN Administrative Student Programme 2027"
+organization = "CERN"
+url = "https://careers.cern/jobs/tsc-admin/"
+kind = "internship"
+areas = ["negocios", "direito", "marketing"]
+location = "Geneva, Switzerland"
+mode = "onsite"
+pay = "paid"
+pay_detail = "3486 CHF líquidos por mês"
+deadline = "2027-03-03"
+starts_at = "2027-09-01"
+description = "Estágio de 2 a 12 meses para estudantes de administração, comunicação, finanças, recursos humanos, direito ou logística, de Estados-membros ou associados do CERN."
+checked = "2026-12-31"
+
+# --- Hackathons e competições ---
+
+[[program]]
+id = "biohackathon-europe-2027"
+title = "BioHackathon Europe 2027"
+organization = "ELIXIR Europe"
+url = "https://biohackathon-europe.org/"
+kind = "hackathon"
+areas = ["ciencias_vida", "tecnologia"]
+location = "Chantilly, France"
+mode = "onsite"
+starts_at = "2027-11-08"
+description = "Encontro anual de programação colaborativa em bioinformática, de 8 a 12 de novembro de 2027. As manifestações de interesse para participar estão previstas para junho e julho (calendário provisório)."
+checked = "2026-12-31"
+
+[[program]]
+id = "lemanic-life-sciences-hackathon-2027"
+title = "Lemanic Life Sciences Hackathon 2027"
+organization = "EPFL"
+url = "https://www.epfl.ch/schools/sv/lemanic-life-sciences-hackathon-2027/"
+kind = "hackathon"
+areas = ["ciencias_vida", "saude", "tecnologia"]
+location = "Lausanne, Switzerland"
+mode = "onsite"
+deadline = "2027-03-08"
+starts_at = "2027-04-08"
+description = "Hackathon presencial de ciências da vida, de 8 a 10 de abril de 2027, aberto a iniciantes. Viagem e alojamento ficam a cargo de quem participa."
+checked = "2026-12-31"
+
+[[program]]
+id = "hacking-health-liege-2027"
+title = "Hacking Health Liège 2027"
+organization = "Universidade de Liège e parceiros"
+url = "https://www.news.uliege.be/cms/c_20402181/en/hacking-health-liege-2027"
+kind = "hackathon"
+areas = ["saude", "tecnologia", "engenharia"]
+location = "Liège, Belgium"
+mode = "onsite"
+starts_at = "2027-03-12"
+description = "Hackathon de um dia sobre inovação em saúde, a 12 de março de 2027. A participação é gratuita, com lugares limitados e pré-inscrição."
+checked = "2026-12-31"
+
+[[program]]
+id = "igem-competition"
+title = "iGEM, competição internacional de biologia sintética"
+organization = "iGEM Foundation"
+url = "https://competition.igem.org/about/"
+kind = "competition"
+areas = ["ciencias_vida", "engenharia"]
+description = "Competição anual em que equipas, sobretudo universitárias, desenvolvem um projeto de biologia sintética. Confirmar na página o calendário e os custos de inscrição da equipa."
+checked = "2026-12-31"
+
+[[program]]
+id = "hult-prize"
+title = "Hult Prize, competição de empreendedorismo social"
+organization = "Hult Prize Foundation"
+url = "https://www.hultprize.org/how-it-works"
+kind = "competition"
+areas = ["negocios", "educacao_social"]
+description = "Equipas de 2 a 4 estudantes, com pelo menos 18 anos, propõem um negócio ligado aos Objetivos de Desenvolvimento Sustentável. O ciclo decorre de setembro a setembro."
+checked = "2026-12-31"
+
+# --- Fechados, próxima data ainda por anunciar ---
+
+[[program]]
+id = "esa-student-internships"
+title = "Estágios para estudantes na ESA"
+organization = "Agência Espacial Europeia"
+url = "https://www.esa.int/careers/careers/launch-your-career/entry-level-programmes/student-internships"
+kind = "internship"
+areas = ["engenharia", "ciencias_exatas", "tecnologia"]
+active = false
+description = "Estágios de três a seis meses para estudantes nos dois últimos anos de mestrado. As candidaturas abrem em novembro."
+checked = "2026-12-31"
+
+[[program]]
+id = "efsa-traineeships"
+title = "Estágios na Autoridade Europeia para a Segurança dos Alimentos"
+organization = "EFSA"
+url = "https://www.efsa.europa.eu/en/engage/careers"
+kind = "internship"
+areas = ["ciencias_vida", "saude"]
+location = "Parma, Italy"
+mode = "onsite"
+pay = "paid"
+active = false
+description = "Estágios remunerados para jovens em início de carreira. Sem janela de candidaturas anunciada."
+checked = "2026-12-31"
+
+[[program]]
+id = "cassini-hackathon"
+title = "CASSINI Hackathons (Copernicus e Galileo)"
+organization = "União Europeia"
+url = "https://www.cassini.eu/hackathons/"
+kind = "hackathon"
+areas = ["engenharia", "tecnologia", "ciencias_exatas"]
+active = false
+description = "Hackathons em várias cidades com dados e serviços espaciais europeus. A data da 13.ª edição ainda não foi anunciada."
+checked = "2026-12-31"
+
+[[program]]
+id = "jessup-moot"
+title = "Jessup International Law Moot Court"
+organization = "International Law Students Association"
+url = "https://www.ilsa.org/jessup/competition-schedule/"
+kind = "competition"
+areas = ["direito"]
+active = false
+description = "Julgamento simulado de direito internacional para equipas de faculdades. A inscrição para 2027 fechou a 20 de novembro de 2026 e tem uma taxa por equipa."
+checked = "2026-12-31"
+
+[[program]]
+id = "european-law-moot-court"
+title = "European Law Moot Court"
+organization = "ELMC Society"
+url = "https://europeanlawmootcourt.eu/"
+kind = "competition"
+areas = ["direito"]
+active = false
+description = "Julgamento simulado de direito da União Europeia para equipas universitárias. O caso sai em setembro e as peças escritas entregam-se até ao fim de novembro."
+checked = "2026-12-31"
+
+[[program]]
+id = "wege-prize"
+title = "Wege Prize, competição de design para a economia circular"
+organization = "Kendall College of Art and Design"
+url = "https://www.wegeprize.org/"
+kind = "competition"
+areas = ["design", "engenharia", "negocios"]
+mode = "remote"
+active = false
+description = "Equipas de cinco estudantes de várias disciplinas e instituições. As candidaturas para 2028 abrem no outono de 2027."
+checked = "2026-12-31"
+
+[[program]]
+id = "sensus-biosensors"
+title = "SensUs, competição de biossensores para a saúde"
+organization = "SensUs"
+url = "https://sensus.org/"
+kind = "competition"
+areas = ["engenharia", "saude", "ciencias_vida"]
+active = false
+description = "Competição anual em que equipas de universidades desenvolvem biossensores. A edição de 2027 ainda não está anunciada na página."
+checked = "2026-12-31"

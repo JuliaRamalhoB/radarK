@@ -173,7 +173,7 @@ def test_personio_keeps_german_city_offices(office):
 
 @respx.mock
 def test_build_sources_includes_personio_after_ashby(tmp_path):
-    assert SOURCE_ORDER == ["greenhouse", "lever", "ashby", "personio", "arbeitnow"]
+    assert SOURCE_ORDER == ["curated", "greenhouse", "lever", "ashby", "personio", "arbeitnow"]
     cfg = tmp_path / "c.toml"
     cfg.write_text('[[company]]\nname = "Personio"\nats = "personio"\ntoken = "personio"\n', encoding="utf-8")
     _route().mock(return_value=httpx.Response(200, text=_feed(_position())))

@@ -19,15 +19,17 @@ from radark.sources.ats import (
     load_companies,
 )
 from radark.sources.base import Source
+from radark.sources.curated import CuratedSource
 from radark.store import JsonStore, Store, SupabaseStore, dedupe
 
 log = logging.getLogger("radark")
 
 COLLECTOR_DIR = Path(__file__).resolve().parents[2]
 DEFAULT_COMPANIES = COLLECTOR_DIR / "config" / "companies.toml"
+DEFAULT_PROGRAMS = COLLECTOR_DIR / "config" / "programs.toml"
 DEFAULT_OUT = COLLECTOR_DIR / "out" / "opportunities.json"
 # Direct sources first so dedupe keeps the original over aggregator copies.
-SOURCE_ORDER = ["greenhouse", "lever", "ashby", "personio", "arbeitnow"]
+SOURCE_ORDER = ["curated", "greenhouse", "lever", "ashby", "personio", "arbeitnow"]
 STALE_AFTER = timedelta(days=3)
 
 
@@ -42,6 +44,7 @@ class RunReport:
 def build_sources(names: list[str], companies_path: Path) -> list[Source]:
     companies = load_companies(companies_path)
     factories = {
+        "curated": lambda: CuratedSource(DEFAULT_PROGRAMS),
         "greenhouse": lambda: GreenhouseSource([c for c in companies if c.ats == "greenhouse"]),
         "lever": lambda: LeverSource([c for c in companies if c.ats == "lever"]),
         "ashby": lambda: AshbySource([c for c in companies if c.ats == "ashby"]),

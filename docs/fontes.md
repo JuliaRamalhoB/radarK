@@ -6,12 +6,14 @@ Registo das fontes que o coletor lê. Todas são sem chave e gratuitas (custo: 0
 | --- | --- | --- | --- | --- |
 | Ashby | `https://api.ashbyhq.com/posting-api/job-board/{empresa}` | [Job Postings API](https://developers.ashbyhq.com/docs/public-job-posting-api), [termos](https://www.ashbyhq.com/resources/terms) | 2026-12-31 | custo: 0 |
 | Arbeitnow | `https://www.arbeitnow.com/api/job-board-api` | [documentação](https://www.arbeitnow.com/blog/job-board-api), [termos](https://www.arbeitnow.com/terms) | 2026-12-31 | custo: 0 |
+| Curadoria RadarK | `collector/config/programs.toml` (curadoria manual, links oficiais; o coletor não acede a estes sites) | páginas oficiais de cada programa | 2026-12-31 | custo: 0 |
 | Greenhouse | `https://boards-api.greenhouse.io/v1/boards/{empresa}/jobs?content=true` | [Job Board API](https://developers.greenhouse.io/job-board.html) | 2026-12-31 | custo: 0 |
 | Lever | `https://api.lever.co/v0/postings/{empresa}?mode=json` | [Postings API](https://github.com/lever/postings-api) | 2026-12-31 | custo: 0 |
 | Personio | `https://{empresa}.jobs.personio.de/xml` (e `?language=en`) | [feed XML de vagas](https://developer.personio.de/docs/retrieving-open-job-positions) | 2026-12-31 | custo: 0 |
 
 ## Notas
 
+- **Curadoria RadarK:** programas, hackathons e competições escolhidos à mão. Cada endereço respondeu HTTP 200 quando foi adicionado; prazo e remuneração só quando a página oficial os indica; as entradas com `active = false` ficam no ficheiro e não aparecem. Cada vaga mostra "curadoria RadarK". Sites que recusaram os nossos pedidos automáticos (por exemplo Parlamento Europeu, Conselho da UE, OCDE, Conselho da Europa, James Dyson Award) ficaram de fora. A lista precisa de revisão periódica.
 - **Arbeitnow:** API pública sem chave. Os termos pedem um link de volta para Arbeitnow.com; cada vaga mostra "via Arbeitnow" e liga para o anúncio original. O `robots.txt` não bloqueia a API.
 - **Greenhouse:** API pública dos quadros de vagas; só lemos (GET). O `robots.txt` de `boards-api.greenhouse.io` só bloqueia `/embed/`, que não usamos (revisto em 2026-12-31).
 - **Lever:** API pública de vagas publicadas; só lemos (GET). O `robots.txt` de `api.lever.co` permite tudo (`Allow: /`), com `Crawl-delay: 1` (esperamos 1 s entre empresas; revisto em 2026-12-31).

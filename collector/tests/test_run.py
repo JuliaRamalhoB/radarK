@@ -96,8 +96,8 @@ def test_main_json_store_writes_file(monkeypatch, tmp_path):
 def test_build_sources_order_and_filter(tmp_path):
     cfg = tmp_path / "c.toml"
     cfg.write_text("", encoding="utf-8")
-    names = [s.name for s in run_mod.build_sources(["arbeitnow", "lever", "greenhouse"], cfg)]
-    assert names == ["greenhouse", "lever", "arbeitnow"]
+    names = [s.name for s in run_mod.build_sources(["arbeitnow", "ashby", "lever", "greenhouse"], cfg)]
+    assert names == ["greenhouse", "lever", "ashby", "arbeitnow"]
     assert [s.name for s in run_mod.build_sources(["lever"], cfg)] == ["lever"]
 
 
@@ -116,5 +116,5 @@ def test_build_sources_survives_bad_company_entry(tmp_path):
         encoding="utf-8",
     )
     sources = run_mod.build_sources(run_mod.SOURCE_ORDER, cfg)
-    assert [s.name for s in sources] == ["greenhouse", "lever", "arbeitnow"]
+    assert [s.name for s in sources] == ["greenhouse", "lever", "ashby", "arbeitnow"]
     assert [c.name for c in sources[1].companies] == ["Good"]

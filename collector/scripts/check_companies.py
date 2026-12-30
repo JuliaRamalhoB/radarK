@@ -21,8 +21,6 @@ def count_postings(ats: str, resp: httpx.Response) -> int:
         if not isinstance(payload, list):
             raise TypeError("unexpected Lever payload")
         return len(payload)
-    if ats == "smartrecruiters":  # paginated: the list only holds the first page
-        return payload["totalFound"]
     if ats == "recruitee":
         return len(payload["offers"])
     return len(payload["jobs"])  # greenhouse, ashby

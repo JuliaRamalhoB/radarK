@@ -1,4 +1,5 @@
 import logging
+import re
 import time
 import tomllib
 from dataclasses import dataclass
@@ -20,16 +21,16 @@ log = logging.getLogger(__name__)
 GREENHOUSE_URL = "https://boards-api.greenhouse.io/v1/boards/{token}/jobs?content=true"
 BOARD_TIMEOUT = 60.0  # large Lever boards exceed the default 20s
 LEVER_URL = "https://api.lever.co/v0/postings/{token}?mode=json"
+ASHBY_URL = "https://api.ashbyhq.com/posting-api/job-board/{token}"
 BOARD_URLS: dict[str, str] = {
     "greenhouse": GREENHOUSE_URL,
     "lever": LEVER_URL,
-    "ashby": "https://api.ashbyhq.com/posting-api/job-board/{token}",
-    "smartrecruiters": "https://api.smartrecruiters.com/v1/companies/{token}/postings",
+    "ashby": ASHBY_URL,
     "personio": "https://{token}.jobs.personio.de/xml",
     "recruitee": "https://{token}.recruitee.com/api/offers/",
 }
 
-Ats = Literal["greenhouse", "lever", "ashby", "smartrecruiters", "personio", "recruitee"]
+Ats = Literal["greenhouse", "lever", "ashby", "personio", "recruitee"]
 
 
 @dataclass
@@ -199,6 +200,53 @@ class LeverSource(_BoardSource):
             level=level,
             tags=company.areas + ([team] if team else []),
             posted_at=datetime.fromtimestamp(created / 1000, UTC) if created else None,
+            pay=pay,
+            pay_detail=pay_detail,
+        )
+
+
+class AshbySource(_BoardSource):
+    name = "ashby"
+    url_template = ASHBY_URL
+
+    def _items(self, payload) -> list[dict]:
+        jobs = payload["jobs"]
+        if not isinstance(jobs, list):
+            raise TypeError("unexpected Ashby payload")
+        return jobs
+
+    def _map(self, company: Company, raw: dict) -> Opportunity | None:
+        if raw.get("isListed") is False:
+            return None
+        title = raw["title"]
+        description = raw.get("descriptionPlain") or html_to_text(raw.get("descriptionHtml"))
+        job_types = ["internship"] if raw.get("employmentType") == "Intern" else None
+        level = classify_level(title, description, job_types)
+        location = raw.get("location")
+        address = (raw.get("address") or {}).get("postalAddress") or {}
+        country = address.get("addressCountry")
+        # the location is often just a city, so the Europe filter also needs the country
+        if country and not re.search(rf"\b{re.escape(country)}\b", location or "", re.IGNORECASE):
+            location = f"{location}, {country}" if location else country
+        mode = detect_mode(raw.get("isRemote"), location, raw.get("workplaceType"))
+        if not _wanted(level, location):
+            return None
+        pay, pay_detail = detect_pay(description)
+        department = raw.get("department")
+        return Opportunity.build(
+            source=self.name,
+            source_id=f"{company.token}:{raw['id']}",
+            kind=_kind(level),
+            title=title,
+            organization=company.name,
+            description=description,
+            url=raw["jobUrl"],
+            location=location,
+            country=guess_country(location),
+            mode=mode,
+            level=level,
+            tags=company.areas + ([department] if department else []),
+            posted_at=_parse_iso(raw.get("publishedAt")),
             pay=pay,
             pay_detail=pay_detail,
         )

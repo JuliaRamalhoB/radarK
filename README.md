@@ -2,18 +2,27 @@
 
 O RadarK junta, num só lugar, estágios e vagas de nível inicial de várias fontes abertas. Cada oportunidade guarda o link para a publicação original ("Ver vaga e candidatar-se"). Custo zero: só usa serviços gratuitos.
 
-## O que já funciona (fase 1)
+## O que já funciona
 
-Um coletor em Python que corre de 6 em 6 horas e guarda tudo numa base de dados Supabase. Fontes:
+Um coletor em Python que corre de 6 em 6 horas e guarda tudo numa base de dados Supabase.
 
-- Greenhouse e Lever (quadros públicos de 48 empresas, lista em `collector/config/companies.toml`)
-- Arbeitnow
+### Fontes
+
+- **Curadoria RadarK:** programas, estágios, hackathons e competições escolhidos à mão (`collector/config/programs.toml`)
+- **Greenhouse, Lever, Ashby e Personio:** quadros de vagas públicos de 144 empresas e organizações de várias áreas (`collector/config/companies.toml`)
+- **Arbeitnow**
+
+A lista de fontes é verificada quanto a **custo zero** e **cumprimento dos termos** (e do `robots.txt`) de cada uma. O registo, com a data da verificação e as fontes desligadas, está em [`docs/fontes.md`](docs/fontes.md).
+
+### Sugerir uma empresa ou um programa
+
+Abra uma [issue no GitHub](https://github.com/JuliaRamalhoB/radarK/issues) ou diga à dona do projeto. Basta o nome e o link da página de vagas ou do programa (a página oficial).
 
 Cada vaga indica se é **remunerada, não remunerada ou desconhecida** (com o valor, quando o anúncio o diz).
 
 **Áreas:** cada oportunidade recebe automaticamente uma ou mais áreas (Tecnologia, Direito, Saúde, Design e outras, 11 no total), e no site você escolhe as áreas que quer ver no filtro **Área**.
 
-Só ficam vagas de estágio ou nível inicial. Neste momento não há nenhuma fonte de hackathons (ver `docs/fontes.md`). Vagas remotas do mundo todo e presenciais na Europa. O site (com o globo a girar, em preto, off-white e azul) é a fase 2, descrita abaixo.
+Das vagas de emprego, só ficam as de estágio ou nível inicial; a curadoria junta também hackathons, competições e programas de investigação. Vagas remotas do mundo todo e presenciais na Europa. O site (com o globo a girar, em preto, off-white e azul) é a fase 2, descrita abaixo.
 
 ## Como rodar localmente (Windows)
 

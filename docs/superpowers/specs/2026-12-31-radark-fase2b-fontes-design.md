@@ -55,3 +55,16 @@ Nenhuma fonte entra sem: (a) acesso grátis sem cartão e sem chave paga; (b) te
 - **Programas recorrentes fora do período de candidatura:** só são emitidos quando o período está aberto ou tem datas publicadas; fora disso ficam no ficheiro com `active = false` (não aparecem no site). Evita mostrar oportunidade em que não dá para se candidatar.
 - **Cobertura por área:** meta de pelo menos 5 quadros por área (contados em quadros, não em vagas abertas); área com zero vagas abertas é aceitável se explicada no relatório (ex.: direito publica poucos estágios via ATS).
 - **Ordem de evidência das áreas mantém-se** (título → tags → descrição → área da empresa → outras); a área da empresa só passa a aceitar todos os slugs.
+
+## 8. Resultado da execução
+
+As secções acima são o plano original. Na execução, estas fontes ficaram de fora e **não são usadas** (detalhes e citações em `docs/fontes.md`, "Desligadas"):
+
+| Fonte | Motivo |
+| --- | --- |
+| SmartRecruiters | O `robots.txt` da API só permite o caminho ao `LinkedInBot`. |
+| Recruitee | O acesso sem chave acaba a 10 de fevereiro de 2027. |
+| Devpost (fase 1) | Os termos de serviço proíbem o acesso automático. |
+| Remotive (fase 1) | O `robots.txt` bloqueia a API e os termos proíbem o nosso uso (site com login). |
+
+Fontes ativas: curadoria (`programs.toml`), Greenhouse, Lever, Ashby, Personio (144 quadros em `companies.toml`) e Arbeitnow.

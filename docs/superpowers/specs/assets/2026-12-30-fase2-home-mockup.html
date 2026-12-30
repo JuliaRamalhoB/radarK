@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RadarK — rascunho visual</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f4f1ea;      /* off-white */
+    --ink:#121212;        /* preto */
+    --blue:#1d3fd6;       /* azul caneta */
+    --grid:rgba(29,63,214,.13);
+    --grid-strong:rgba(29,63,214,.24);
+    --muted:#5b5a55;
+    --sq:24px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--paper);color:var(--ink)}
+  body{
+    font-family:"IBM Plex Sans",sans-serif;font-size:15px;line-height:24px;
+    /* papel quadriculado: quadrado de 24px, linha mais forte a cada 5 */
+    background-image:
+      linear-gradient(var(--grid-strong) 1px,transparent 1px),
+      linear-gradient(90deg,var(--grid-strong) 1px,transparent 1px),
+      linear-gradient(var(--grid) 1px,transparent 1px),
+      linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+    background-size:calc(var(--sq)*5) calc(var(--sq)*5),calc(var(--sq)*5) calc(var(--sq)*5),var(--sq) var(--sq),var(--sq) var(--sq);
+    background-position:-1px -1px;
+  }
+  .wrap{max-width:1152px;margin:0 auto;padding:0 48px}
+  .mono{font-family:"IBM Plex Mono",monospace}
+
+  /* topo */
+  header{height:72px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--ink)}
+  .logo{font-family:"Young Serif",serif;font-size:28px;letter-spacing:-.5px}
+  .logo b{color:var(--blue);font-weight:400}
+  nav{display:flex;gap:32px;align-items:center}
+  nav a{color:var(--ink);text-decoration:none;font-weight:500}
+  nav a.on{color:var(--blue);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+  .btn{display:inline-flex;align-items:center;gap:10px;white-space:nowrap;height:48px;padding:0 24px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font:600 15px "IBM Plex Sans";cursor:pointer;text-decoration:none}
+  .btn:hover{background:var(--ink);color:var(--paper)}
+  .btn.blue{background:var(--blue);border-color:var(--blue);color:#fff}
+  .btn.blue:hover{background:var(--ink);border-color:var(--ink)}
+
+  /* globo */
+  .hero{position:relative;height:576px;display:grid;grid-template-columns:1fr 480px 1fr;align-items:center}
+  .hero .left{align-self:start;padding-top:72px}
+  .hero h1{font-family:"Young Serif",serif;font-weight:400;font-size:44px;line-height:48px;letter-spacing:-1px}
+  .hero h1 em{font-style:normal;color:var(--blue)}
+  .hero p{margin-top:24px;color:var(--muted);max-width:300px}
+  .globe{width:480px;height:480px;justify-self:center}
+  .hero .right{align-self:end;padding-bottom:72px;justify-self:end;text-align:right}
+  .stat{font-family:"IBM Plex Mono",monospace}
+  .stat .n{font-family:"Young Serif",serif;font-size:64px;line-height:72px;color:var(--ink)}
+  .stat .l{display:block;color:var(--muted);font-size:13px}
+  .stat + .stat{margin-top:24px}
+  .note{position:absolute;font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--blue)}
+  .note.a{left:calc(50% + 150px);top:120px}
+  .note.a::before{content:"";position:absolute;left:-56px;top:12px;width:48px;border-top:1.5px solid var(--blue)}
+
+  /* abas e filtros */
+  .tabs{display:flex;border-bottom:2px solid var(--ink);margin-top:24px}
+  .tab{padding:0 24px;height:48px;display:flex;align-items:center;gap:12px;font-weight:600;border:2px solid transparent;border-bottom:0;margin-bottom:-2px;white-space:nowrap}
+  .tab.on{border-color:var(--ink);background:var(--paper)}
+  .tab .c{font-family:"IBM Plex Mono",monospace;font-weight:400;font-size:13px;color:var(--muted)}
+  .filters{display:flex;flex-wrap:wrap;gap:12px;padding:24px 0;align-items:center}
+  .f{height:36px;display:inline-flex;align-items:center;gap:8px;padding:0 14px;border:1.5px solid var(--ink);background:var(--paper);font-size:14px;white-space:nowrap;cursor:pointer}
+  .f.on{background:var(--ink);color:var(--paper)}
+  .f .x{font-family:"IBM Plex Mono",monospace;font-size:12px}
+  .search{flex:1;min-width:240px;height:36px;border:0;border-bottom:1.5px solid var(--ink);background:transparent;font:15px "IBM Plex Sans";padding:0 4px;outline:none}
+  .search::placeholder{color:var(--muted)}
+
+  /* lista: linhas do caderno */
+  .list{border-top:1.5px solid var(--ink);background:var(--paper)}
+  .row{display:grid;grid-template-columns:120px 1fr 200px 260px;gap:24px;padding:24px 0;border-bottom:1px solid rgba(18,18,18,.25);align-items:start}
+  .when{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted)}
+  .when b{display:block;font-weight:500;color:var(--ink)}
+  .title{font-weight:600;font-size:17px}
+  .org{color:var(--muted)}
+  .tags{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}
+  .tag{font-family:"IBM Plex Mono",monospace;font-size:12px;line-height:22px;padding:0 8px;border:1px solid rgba(18,18,18,.35)}
+  .orig{font-size:13px;color:var(--blue);margin-left:8px;text-decoration:underline;text-underline-offset:3px}
+  .pay{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:500;letter-spacing:.5px;line-height:26px;padding:0 10px;text-transform:uppercase;white-space:nowrap}
+  .pay.paid{background:var(--blue);color:#fff}
+  .pay.unpaid{border:1.5px solid var(--ink)}
+  .pay.unknown{border:1.5px dashed var(--muted);color:var(--muted)}
+  .payd{display:block;font-family:"IBM Plex Mono",monospace;font-size:13px;margin-top:4px}
+  .act{display:flex;justify-content:flex-end}
+  .act .btn{height:44px}
+
+  .areawrap{position:relative;display:inline-block}
+  .menu{position:absolute;top:44px;left:0;z-index:5;width:320px;background:var(--paper);border:2px solid var(--ink);padding:12px 16px;display:flex;flex-direction:column}
+  .menu label{display:flex;gap:12px;align-items:center;height:32px;font-size:14px;cursor:pointer}
+  .menu input{accent-color:var(--blue);width:16px;height:16px}
+  footer{padding:48px 0 72px;color:var(--muted);font-size:13px;font-family:"IBM Plex Mono",monospace}
+
+  /* etiqueta de rascunho */
+  .draft{position:fixed;right:16px;bottom:16px;background:var(--ink);color:var(--paper);font:12px "IBM Plex Mono";padding:6px 10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">Radar<b>K</b></div>
+    <nav>
+      <a href="#" class="on">Pra você</a>
+            <a class="btn" href="#">Entrar com Google</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="left">
+      <h1>Estágios e hackathons<br>que <em>encaixam</em><br>em você.</h1>
+      <p>Procuramos em empresas, universidades e plataformas de eventos a cada 6 horas. Você só vê o que serve.</p>
+    </div>
+    <canvas class="globe" id="globe" width="960" height="960"></canvas>
+    <div class="right">
+      <div class="stat"><span class="n">273</span><span class="l">oportunidades abertas agora</span></div>
+      <div class="stat"><span class="n">33</span><span class="l">com remuneração confirmada</span></div>
+    </div>
+    <span class="note a">pontos azuis = onde há vagas pra você</span>
+  </section>
+
+  <div class="tabs">
+    <div class="tab on">Estágios e vagas de entrada <span class="c">193</span></div>
+    <div class="tab">Hackathons e competições <span class="c">77</span></div>
+  </div>
+
+  <div class="filters">
+    <span class="f on">Só remuneradas <span class="x">×</span></span>
+    <span class="f">Remoto</span>
+    <span class="f">Presencial na Europa</span>
+    <span class="areawrap"><span class="f on">Área: Tecnologia, Ciências da vida <span class="x">▾</span></span>
+      <span class="menu">
+        <label><input type="checkbox"> Todas as áreas</label>
+        <label><input type="checkbox" checked> Tecnologia</label>
+        <label><input type="checkbox" checked> Ciências da vida e Biotecnologia</label>
+        <label><input type="checkbox"> Engenharia</label>
+        <label><input type="checkbox"> Negócios e Finanças</label>
+        <label><input type="checkbox"> Marketing e Comunicação</label>
+        <label><input type="checkbox"> Direito</label>
+        <label><input type="checkbox"> Design</label>
+        <label><input type="checkbox"> Saúde</label>
+        <label><input type="checkbox"> Ciências exatas e naturais</label>
+        <label><input type="checkbox"> Educação e Ciências sociais</label>
+        <label><input type="checkbox"> Outras</label>
+      </span></span>
+    <span class="f">País</span>
+    <input class="search" placeholder="Buscar por cargo, empresa ou palavra">
+  </div>
+
+  <div class="list">
+    <div class="row">
+      <div class="when"><b>há 2 dias</b>Paris, FR<br>presencial</div>
+      <div>
+        <div class="title">Estágio em Marketing de Marca — França</div>
+        <div class="org">Airbnb <a class="orig" href="#">ver original</a></div>
+        <div class="tags"><span class="tag">marketing</span><span class="tag">francês</span><span class="tag">inglês</span></div>
+      </div>
+      <div><span class="pay paid">Remunerado</span><span class="payd">€25.000 / ano</span></div>
+      <div class="act"><a class="btn blue" href="#">Ver vaga e candidatar-se ↗</a></div>
+    </div>
+    <div class="row">
+      <div class="when"><b>hoje</b>Londres, UK<br>presencial</div>
+      <div>
+        <div class="title">Estágio em Engenharia de Software</div>
+        <div class="org">Stripe <a class="orig" href="#">ver original</a></div>
+        <div class="tags"><span class="tag">software</span><span class="tag">inglês</span></div>
+      </div>
+      <div><span class="pay unknown">Não informado</span></div>
+      <div class="act"><a class="btn blue" href="#">Ver vaga e candidatar-se ↗</a></div>
+    </div>
+    <div class="row">
+      <div class="when"><b>há 1 dia</b>Dublin, IE<br>presencial</div>
+      <div>
+        <div class="title">Estágio Jurídico 2027 — Dublin</div>
+        <div class="org">MongoDB <a class="orig" href="#">ver original</a></div>
+        <div class="tags"><span class="tag">jurídico</span><span class="tag">inglês</span></div>
+      </div>
+      <div><span class="pay paid">Remunerado</span><span class="payd">valor não divulgado</span></div>
+      <div class="act"><a class="btn blue" href="#">Ver vaga e candidatar-se ↗</a></div>
+    </div>
+    <div class="row">
+      <div class="when"><b>prazo 18 jan</b>Online<br>remoto</div>
+      <div>
+        <div class="title">Cosmo Hacks 2026</div>
+        <div class="org">Cosmo Hacks <a class="orig" href="#">ver original</a></div>
+        <div class="tags"><span class="tag">para iniciantes</span><span class="tag">educação</span></div>
+      </div>
+      <div><span class="pay paid">Prêmio</span><span class="payd">$1.700 em prêmios</span></div>
+      <div class="act"><a class="btn blue" href="#">Ver evento e inscrever-se ↗</a></div>
+    </div>
+    <div class="row">
+      <div class="when"><b>há 3 dias</b>Paris, FR<br>presencial</div>
+      <div>
+        <div class="title">Estágio em Engenharia de Software</div>
+        <div class="org">Datadog <a class="orig" href="#">ver original</a></div>
+        <div class="tags"><span class="tag">software</span><span class="tag">inglês</span></div>
+      </div>
+      <div><span class="pay unpaid">Não remunerado</span></div>
+      <div class="act"><a class="btn blue" href="#">Ver vaga e candidatar-se ↗</a></div>
+    </div>
+  </div>
+
+  <footer>RadarK · dados de Greenhouse, Lever, Devpost, Arbeitnow · atualizado há 2 h</footer>
+</div>
+<div class="draft">rascunho — dados reais, textos de exemplo</div>
+
+<script type="module">
+  import createGlobe from "https://esm.sh/cobe@0.6.3";
+  const canvas = document.getElementById("globe");
+  let phi = 0;
+  createGlobe(canvas, {
+    devicePixelRatio: 2, width: 960, height: 960,
+    phi: 0, theta: 0.25,
+    dark: 0, diffuse: 1.1, mapSamples: 18000, mapBrightness: 2,
+    baseColor: [1, 1, 1],
+    markerColor: [0.114, 0.247, 0.839],
+    glowColor: [0.957, 0.945, 0.918],
+    markers: [
+      { location: [48.85, 2.35], size: 0.07 },   // Paris
+      { location: [51.51, -0.13], size: 0.07 },  // Londres
+      { location: [53.35, -6.26], size: 0.06 },  // Dublin
+      { location: [52.52, 13.40], size: 0.06 },  // Berlim
+      { location: [38.72, -9.14], size: 0.05 },  // Lisboa
+      { location: [52.37, 4.90], size: 0.05 },   // Amesterdão
+      { location: [47.37, 8.54], size: 0.05 },   // Zurique
+      { location: [41.39, 2.17], size: 0.05 },   // Barcelona
+    ],
+    onRender: (s) => { s.phi = phi; phi += 0.0035; },
+  });
+</script>
+</body>
+</html>

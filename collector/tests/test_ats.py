@@ -9,6 +9,7 @@ from radark import http
 from radark.http import SourceError, make_client
 from radark.models import Level, Mode, Pay
 from radark.sources.ats import (
+    BOARD_URLS,
     GREENHOUSE_URL,
     LEVER_URL,
     Company,
@@ -32,13 +33,13 @@ def test_load_companies(tmp_path):
     p = tmp_path / "c.toml"
     p.write_text(
         '[[company]]\nname = "GitLab"\nats = "greenhouse"\ntoken = "gitlab"\nareas = ["tecnologia"]\n\n'
-        '[[company]]\nname = "Palantir"\nats = "lever"\ntoken = "palantir"\nareas = ["tecnologia", "ciencias"]\n',
+        '[[company]]\nname = "Palantir"\nats = "lever"\ntoken = "palantir"\nareas = ["tecnologia", "ciencias_exatas"]\n',
         encoding="utf-8",
     )
     cs = load_companies(p)
     assert cs == [
         Company("GitLab", "greenhouse", "gitlab", ["tecnologia"]),
-        Company("Palantir", "lever", "palantir", ["tecnologia", "ciencias"]),
+        Company("Palantir", "lever", "palantir", ["tecnologia", "ciencias_exatas"]),
     ]
 
 
@@ -46,7 +47,80 @@ def test_shipped_companies_file_is_valid():
     cs = load_companies(Path(__file__).parents[1] / "config" / "companies.toml")
     assert len(cs) >= 30
     assert {c.ats for c in cs} == {"greenhouse", "lever"}
-    assert sum("biotecnologia" in c.areas for c in cs) >= 10
+    assert sum("ciencias_vida" in c.areas for c in cs) >= 10
+
+
+ATS_NAMES = ["greenhouse", "lever", "ashby", "smartrecruiters", "personio", "recruitee"]
+
+
+def _toml(tmp_path, ats="greenhouse", area="tecnologia"):
+    p = tmp_path / "c.toml"
+    p.write_text(f'[[company]]\nname = "Acme"\nats = "{ats}"\ntoken = "acme"\nareas = ["{area}"]\n', encoding="utf-8")
+    return p
+
+
+@pytest.mark.parametrize("ats", ATS_NAMES)
+def test_load_companies_accepts_registered_ats(tmp_path, ats):
+    assert load_companies(_toml(tmp_path, ats=ats))[0].ats == ats
+
+
+def test_load_companies_rejects_unknown_ats(tmp_path):
+    with pytest.raises(ValueError, match="Acme.*unknown ats 'workday'"):
+        load_companies(_toml(tmp_path, ats="workday"))
+
+
+@pytest.mark.parametrize("area", ["ciencias", "biotecnologia"])
+def test_load_companies_rejects_unknown_area(tmp_path, area):
+    with pytest.raises(ValueError, match=f"Acme.*unknown area.*{area}"):
+        load_companies(_toml(tmp_path, area=area))
+
+
+def test_board_urls():
+    assert {k: v.format(token="acme") for k, v in BOARD_URLS.items()} == {
+        "greenhouse": "https://boards-api.greenhouse.io/v1/boards/acme/jobs?content=true",
+        "lever": "https://api.lever.co/v0/postings/acme?mode=json",
+        "ashby": "https://api.ashbyhq.com/posting-api/job-board/acme",
+        "smartrecruiters": "https://api.smartrecruiters.com/v1/companies/acme/postings",
+        "personio": "https://acme.jobs.personio.de/xml",
+        "recruitee": "https://acme.recruitee.com/api/offers/",
+    }
+
+
+@respx.mock
+def test_get_text_retries_like_get_json():
+    route = respx.get("https://x.example/xml").mock(
+        side_effect=[httpx.Response(429), httpx.ConnectError("boom"), httpx.Response(200, text="<a/>")]
+    )
+    with make_client() as client:
+        assert http.get_text(client, "https://x.example/xml") == "<a/>"
+    assert route.call_count == 3
+
+
+@respx.mock
+@pytest.mark.parametrize("status,calls", [(404, 1), (500, 3)])
+def test_get_text_raises_source_error(status, calls):
+    route = respx.get("https://x.example/xml").mock(return_value=httpx.Response(status))
+    with make_client() as client, pytest.raises(SourceError):
+        http.get_text(client, "https://x.example/xml")
+    assert route.call_count == calls
+
+
+@respx.mock
+def test_get_text_passes_timeout():
+    route = respx.get("https://x.example/xml").mock(return_value=httpx.Response(200, text=""))
+    with make_client() as client:
+        http.get_text(client, "https://x.example/xml", timeout=60.0)
+    assert route.calls[0].request.extensions["timeout"]["read"] == 60.0
+
+
+@respx.mock
+def test_posting_with_unsafe_url_is_dropped():
+    bad = {**_gh("Software Intern", "Berlin, Germany", 1), "absolute_url": "javascript:alert(1)"}
+    payload = {"jobs": [bad, _gh("Software Intern", "Berlin, Germany", 2)]}
+    respx.get(GREENHOUSE_URL.format(token="a")).mock(return_value=httpx.Response(200, json=payload))
+    with make_client() as client:
+        items = GreenhouseSource([Company("A", "greenhouse", "a", [])]).fetch(client)
+    assert [i.source_id for i in items] == ["a:2"]
 
 
 @respx.mock

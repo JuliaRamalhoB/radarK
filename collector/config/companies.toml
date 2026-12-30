@@ -1,4 +1,7 @@
-# Curated public Greenhouse/Lever boards. Verify with scripts/check_companies.py
+# Curated public ATS boards.
+# ats: greenhouse|lever|ashby|smartrecruiters|personio|recruitee
+# areas: slugs from radark.area.AREAS.
+# Verify with scripts/check_companies.py
 
 [[company]]
 name = "GitLab"
@@ -196,94 +199,94 @@ areas = ["tecnologia"]
 name = "Recursion"
 ats = "greenhouse"
 token = "recursionpharmaceuticals"
-areas = ["biotecnologia", "tecnologia"]
+areas = ["ciencias_vida", "tecnologia"]
 
 [[company]]
 name = "Natera"
 ats = "greenhouse"
 token = "natera"
-areas = ["biotecnologia"]
+areas = ["ciencias_vida"]
 
 [[company]]
 name = "Ginkgo Bioworks"
 ats = "greenhouse"
 token = "ginkgobioworks"
-areas = ["biotecnologia"]
+areas = ["ciencias_vida"]
 
 [[company]]
 name = "Twist Bioscience"
 ats = "greenhouse"
 token = "twistbioscience"
-areas = ["biotecnologia"]
+areas = ["ciencias_vida"]
 
 [[company]]
 name = "Relay Therapeutics"
 ats = "greenhouse"
 token = "relaytherapeutics"
-areas = ["biotecnologia"]
+areas = ["ciencias_vida"]
 
 [[company]]
 name = "Beam Therapeutics"
 ats = "greenhouse"
 token = "beamtherapeutics"
-areas = ["biotecnologia"]
+areas = ["ciencias_vida"]
 
 [[company]]
 name = "Adaptive Biotechnologies"
 ats = "greenhouse"
 token = "adaptivebiotechnologies"
-areas = ["biotecnologia"]
+areas = ["ciencias_vida"]
 
 [[company]]
 name = "Blueprint Medicines"
 ats = "greenhouse"
 token = "blueprintmedicines"
-areas = ["biotecnologia"]
+areas = ["ciencias_vida"]
 
 [[company]]
 name = "Revolution Medicines"
 ats = "greenhouse"
 token = "revolutionmedicines"
-areas = ["biotecnologia"]
+areas = ["ciencias_vida"]
 
 [[company]]
 name = "Flatiron Health"
 ats = "greenhouse"
 token = "flatironhealth"
-areas = ["biotecnologia", "tecnologia"]
+areas = ["ciencias_vida", "tecnologia"]
 
 [[company]]
 name = "GeneDx"
 ats = "greenhouse"
 token = "genedx"
-areas = ["biotecnologia"]
+areas = ["ciencias_vida"]
 
 [[company]]
 name = "Cellarity"
 ats = "greenhouse"
 token = "cellarity"
-areas = ["biotecnologia"]
+areas = ["ciencias_vida"]
 
 [[company]]
 name = "AbCellera"
 ats = "greenhouse"
 token = "abcellera"
-areas = ["biotecnologia"]
+areas = ["ciencias_vida"]
 
 [[company]]
 name = "Butterfly Network"
 ats = "greenhouse"
 token = "butterflynetwork"
-areas = ["biotecnologia", "tecnologia"]
+areas = ["ciencias_vida", "tecnologia"]
 
 [[company]]
 name = "Neumora"
 ats = "greenhouse"
 token = "neumora"
-areas = ["biotecnologia"]
+areas = ["ciencias_vida"]
 
 [[company]]
 name = "ZEISS"
 ats = "lever"
 token = "zeiss"
-areas = ["biotecnologia", "ciencias"]
+areas = ["ciencias_vida", "ciencias_exatas"]

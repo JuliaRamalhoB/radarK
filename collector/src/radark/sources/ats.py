@@ -4,10 +4,11 @@ import tomllib
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Literal
+from typing import Literal, get_args
 
 import httpx
 
+from radark.area import AREAS
 from radark.classify import classify_level, detect_mode, guess_country, is_europe_or_worldwide
 from radark.http import SourceError, get_json
 from radark.models import Kind, Level, Opportunity
@@ -19,22 +20,47 @@ log = logging.getLogger(__name__)
 GREENHOUSE_URL = "https://boards-api.greenhouse.io/v1/boards/{token}/jobs?content=true"
 BOARD_TIMEOUT = 60.0  # large Lever boards exceed the default 20s
 LEVER_URL = "https://api.lever.co/v0/postings/{token}?mode=json"
+BOARD_URLS: dict[str, str] = {
+    "greenhouse": GREENHOUSE_URL,
+    "lever": LEVER_URL,
+    "ashby": "https://api.ashbyhq.com/posting-api/job-board/{token}",
+    "smartrecruiters": "https://api.smartrecruiters.com/v1/companies/{token}/postings",
+    "personio": "https://{token}.jobs.personio.de/xml",
+    "recruitee": "https://{token}.recruitee.com/api/offers/",
+}
+
+Ats = Literal["greenhouse", "lever", "ashby", "smartrecruiters", "personio", "recruitee"]
 
 
 @dataclass
 class Company:
     name: str
-    ats: Literal["greenhouse", "lever"]
+    ats: Ats
     token: str
     areas: list[str]
 
 
 def load_companies(path: Path) -> list[Company]:
     data = tomllib.loads(Path(path).read_text(encoding="utf-8"))
-    return [
+    companies = [
         Company(c["name"], c["ats"], c["token"], list(c.get("areas", [])))
         for c in data.get("company", [])
     ]
+    for company in companies:
+        _validate(company)
+    return companies
+
+
+def _validate(company: Company) -> None:
+    if company.ats not in get_args(Ats):
+        raise ValueError(
+            f"company {company.name!r}: unknown ats {company.ats!r} (expected one of {', '.join(get_args(Ats))})"
+        )
+    unknown = [a for a in company.areas if a not in AREAS]
+    if unknown:
+        raise ValueError(
+            f"company {company.name!r}: unknown area(s) {', '.join(unknown)} (expected: {', '.join(AREAS)})"
+        )
 
 
 def _parse_iso(value: str | None) -> datetime | None:

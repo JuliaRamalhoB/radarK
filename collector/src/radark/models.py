@@ -1,5 +1,7 @@
+import logging
 from datetime import datetime
 from enum import StrEnum
+from urllib.parse import urlsplit
 
 from pydantic import BaseModel
 
@@ -7,6 +9,15 @@ from radark.area import classify_areas
 from radark.text import content_hash, strip_control
 
 MAX_DESCRIPTION = 20000
+
+log = logging.getLogger(__name__)
+
+
+def _is_web_url(url: object) -> bool:
+    if not isinstance(url, str):
+        return False
+    parts = urlsplit(url)
+    return parts.scheme in ("http", "https") and bool(parts.netloc)
 
 
 class Kind(StrEnum):
@@ -67,6 +78,10 @@ class Opportunity(BaseModel):
     @classmethod
     def build(cls, **fields) -> "Opportunity":
         fields["id"] = f"{fields['source']}:{fields['source_id']}"
+        url = fields.get("url")
+        if not _is_web_url(url):
+            log.warning("%s dropped: url is not http(s): %.200r", fields["id"], url)
+            raise ValueError(f"url is not http(s): {url!r:.200}")
         for name in ("title", "organization", "location"):
             if name in fields:
                 fields[name] = strip_control(fields[name])

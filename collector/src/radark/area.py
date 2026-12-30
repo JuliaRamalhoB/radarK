@@ -13,7 +13,8 @@ AREAS = ("tecnologia", "ciencias_vida", "engenharia", "negocios", "marketing",
 DESCRIPTION_CHARS = 500
 
 # Company-level hints written into tags by the sources; they are not the job's area.
-COMPANY_HINTS = {"tecnologia": "tecnologia", "biotecnologia": "ciencias_vida"}
+# Matched case-sensitively: a department called "Design" or "Marketing" is evidence, not a company hint.
+COMPANY_HINTS = {**{a: a for a in AREAS}, "biotecnologia": "ciencias_vida"}
 
 KEYWORDS: dict[str, tuple[str, ...]] = {
     "tecnologia": (
@@ -153,8 +154,8 @@ def _match(text: str) -> list[str]:
 
 
 def classify_areas(title: str, tags: list[str], description: str = "") -> list[str]:
-    hints = [COMPANY_HINTS[t.strip().lower()] for t in tags if t.strip().lower() in COMPANY_HINTS]
-    other_tags = [t for t in tags if t.strip().lower() not in COMPANY_HINTS]
+    hints = [COMPANY_HINTS[t] for t in tags if t in COMPANY_HINTS]
+    other_tags = [t for t in tags if t not in COMPANY_HINTS]
     found = _match(title or "")
     if not found:
         found = _match(" ; ".join(other_tags))

@@ -1,5 +1,6 @@
 import math
 import time
+from collections.abc import Callable
 from typing import Any
 
 import httpx
@@ -33,8 +34,12 @@ def _retry_after(resp: httpx.Response, default: float) -> float:
     return default
 
 
-def get_json(
-    client: httpx.Client, url: str, params: dict | None = None, timeout: float | None = None
+def _get(
+    client: httpx.Client,
+    url: str,
+    parse: Callable[[httpx.Response], Any],
+    params: dict | None,
+    timeout: float | None,
 ) -> Any:
     last = "unknown error"
     for attempt in range(len(BACKOFFS) + 1):
@@ -54,10 +59,20 @@ def get_json(
             else:
                 try:
                     resp.raise_for_status()
-                    return resp.json()
+                    return parse(resp)
                 except (httpx.HTTPStatusError, ValueError) as e:
                     raise SourceError(f"{url}: {e}") from e
         if delay is None:
             break
         time.sleep(delay)
     raise SourceError(f"{url}: {last}")
+
+
+def get_json(
+    client: httpx.Client, url: str, params: dict | None = None, timeout: float | None = None
+) -> Any:
+    return _get(client, url, lambda resp: resp.json(), params, timeout)
+
+
+def get_text(client: httpx.Client, url: str, timeout: float | None = None) -> str:
+    return _get(client, url, lambda resp: resp.text, None, timeout)

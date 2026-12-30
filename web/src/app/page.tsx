@@ -3,6 +3,7 @@ import AuthButtons from "@/components/AuthButtons";
 import Feed from "@/components/feed/Feed";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
+import NotInvited from "@/components/NotInvited";
 import { getAccess } from "@/lib/access";
 import { parseFilters } from "@/lib/filters";
 import { getRadarStats } from "@/lib/stats";
@@ -40,15 +41,7 @@ export default async function Home({
             <Feed filters={parseFilters(params)} />
           </Suspense>
         )}
-        {access.state === "not_allowed" && (
-          <section className="flex flex-col items-start gap-6 border-t-2 border-ink py-12">
-            <p>
-              Seu e-mail ainda não está na lista de convidados. Peça acesso a quem te
-              enviou o link.
-            </p>
-            <AuthButtons email={access.email} />
-          </section>
-        )}
+        {access.state === "not_allowed" && <NotInvited email={access.email} />}
       </main>
     </div>
   );

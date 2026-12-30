@@ -205,6 +205,17 @@ class LeverSource(_BoardSource):
         )
 
 
+def _ashby_location(entry: dict) -> str | None:
+    """Location text of a primary or secondary entry, with its country appended."""
+    location = entry.get("location")
+    address = entry.get("address") or {}
+    country = (address.get("postalAddress") or address).get("addressCountry")
+    # the location is often just a city, so the Europe filter also needs the country
+    if country and not re.search(rf"\b{re.escape(country)}\b", location or "", re.IGNORECASE):
+        return f"{location}, {country}" if location else country
+    return location
+
+
 class AshbySource(_BoardSource):
     name = "ashby"
     url_template = ASHBY_URL
@@ -222,12 +233,10 @@ class AshbySource(_BoardSource):
         description = raw.get("descriptionPlain") or html_to_text(raw.get("descriptionHtml"))
         job_types = ["internship"] if raw.get("employmentType") == "Intern" else None
         level = classify_level(title, description, job_types)
-        location = raw.get("location")
-        address = (raw.get("address") or {}).get("postalAddress") or {}
-        country = address.get("addressCountry")
-        # the location is often just a city, so the Europe filter also needs the country
-        if country and not re.search(rf"\b{re.escape(country)}\b", location or "", re.IGNORECASE):
-            location = f"{location}, {country}" if location else country
+        location = _ashby_location(raw)
+        if not is_europe_or_worldwide(location):
+            others = (_ashby_location(s) for s in raw.get("secondaryLocations") or [])
+            location = next((o for o in others if o and is_europe_or_worldwide(o)), location)
         mode = detect_mode(raw.get("isRemote"), location, raw.get("workplaceType"))
         if not _wanted(level, location):
             return None

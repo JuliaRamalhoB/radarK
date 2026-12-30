@@ -144,8 +144,21 @@ def _alt(keys) -> str:
 
 _PLACE_RE = re.compile(r"\b(" + _alt(_PLACES) + r")\b")
 _COUNTRY_RE = re.compile(r"\b(" + _alt(EUROPE_COUNTRIES) + r")\b")
-_STRONG_RE = re.compile(r"\b(?:worldwide|anywhere|global|europe|emea|eu|cet|cest)\b")
-_REMOTE_RE = re.compile(r"\b(?:remote|online)\b")
+# naming a European region always counts
+_STRONG_RE = re.compile(
+    r"\b(?:europe|european|emea|eu|eea|cet|cest|nordics|scandinavia|dach|benelux|baltics|balkans)\b"
+)
+# these count only when no non-European place qualifies them
+_REMOTE_RE = re.compile(r"\b(?:remote|online|worldwide|anywhere|global)\b")
+# "anywhere in <X>" is limited to X, so X has to qualify by itself
+_ANYWHERE_IN_RE = re.compile(r"\banywhere in (?!(?:the )?world\b)(?:the )?")
+# kept apart from _NON_EUROPE_RE so city lists such as "London / Singapore" still count
+_ELSEWHERE_RE = re.compile(
+    r"\b(?:japan|china|hong kong|taiwan|korea|singapore|malaysia|indonesia|philippines|thailand|vietnam|"
+    r"pakistan|bangladesh|sri lanka|new zealand|mexico|argentina|chile|colombia|peru|uruguay|costa rica|"
+    r"israel|saudi arabia|united arab emirates|uae|qatar|middle east|mena|africa|egypt|morocco|tunisia|"
+    r"nigeria|kenya|ghana|senegal|ivory coast)\b"
+)
 # US state codes only count when uppercase after a comma (", NY") and are not also a European ISO code
 _EU_ISO = set(
     "ad at ba be bg by ch cy cz de dk ee es fi fr gb ie is it li lt lu lv mk nl no pl pt "
@@ -194,9 +207,12 @@ def is_europe_or_worldwide(location: str | None) -> bool:
     if not _norm(location).strip():
         return True
     loc, non_eu = _split(location)
+    loc = _ANYWHERE_IN_RE.sub("", loc)
     # region words and European country names win, so lists like "USA, UK, Canada" count
     if _STRONG_RE.search(loc) or _COUNTRY_RE.search(loc) or _iso(location):
         return True
     if non_eu:
         return False
-    return bool(_REMOTE_RE.search(loc) or _PLACE_RE.search(loc))
+    if _PLACE_RE.search(loc):
+        return True
+    return bool(_REMOTE_RE.search(loc)) and not _ELSEWHERE_RE.search(loc)

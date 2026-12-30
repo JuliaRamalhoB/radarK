@@ -112,3 +112,16 @@ def test_us_state_codes_that_are_also_iso_codes():
     assert is_europe_or_worldwide("Billings, MT") is False
     assert is_europe_or_worldwide("Baltimore, MD") is False
     assert is_europe_or_worldwide("Berlin, DE") is True
+
+
+@pytest.mark.parametrize("loc,ok", [
+    ("Anywhere in Canada", False), ("Anywhere in USA", False), ("Anywhere in the US", False),
+    ("Anywhere in Japan", False), ("Anywhere in Abidjan", False), ("Remote (US)", False),
+    ("Remote - Canada", False), ("Remote - Japan", False), ("Remote, Saudi Arabia", False),
+    ("Worldwide - USA only", False),
+    ("Anywhere", True), ("Anywhere in the world", True), ("Anywhere in Europe", True),
+    ("Anywhere in the European Union", True), ("Anywhere in France", True), ("Anywhere in Belgium", True),
+    ("Remote EU", True), ("Remote - Germany", True), ("London / Singapore", True),
+])
+def test_qualified_remote_and_anywhere(loc, ok):
+    assert is_europe_or_worldwide(loc) is ok

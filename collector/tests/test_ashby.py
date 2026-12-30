@@ -125,3 +125,17 @@ def test_build_sources_includes_ashby(tmp_path):
     [source] = build_sources(["ashby"], cfg)
     with make_client() as client:
         assert [i.source_id for i in source.fetch(client)] == ["alan:x"]
+
+
+@respx.mock
+def test_ashby_uses_european_secondary_location_when_primary_is_not():
+    def place(name, country):
+        return {"location": name, "address": {"postalAddress": {"addressCountry": country}}}
+
+    toronto = {"location": "Toronto", "address": {"postalAddress": {"addressCountry": "Canada"}}}
+    kept = _job(id="kept", secondaryLocations=[place("Montréal", "Canada"), place("Paris", "France")], **toronto)
+    dropped = _job(id="dropped", secondaryLocations=[place("Montréal", "Canada"), {"location": ""}], **toronto)
+    [item] = _fetch({"jobs": [kept, dropped]})
+    assert item.source_id == "alan:kept"
+    assert item.location == "Paris, France"
+    assert item.country == "FR"

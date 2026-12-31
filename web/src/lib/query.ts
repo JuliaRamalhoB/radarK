@@ -24,8 +24,19 @@ function escapeSearch(raw: string): string {
     .trim();
 }
 
-export function buildFeedQuery<Q extends FeedQueryLike>(q: Q, f: Filters): Q {
-  let cur: FeedQueryLike = q.eq("status", "open");
+/**
+ * Open rows whose deadline has not passed: the collector only closes them every few hours.
+ * A later `.or()` (the search) is ANDed with this one by PostgREST.
+ */
+export function onlyOpen<Q>(q: Q, now: Date): Q {
+  // cast em vez de constraint: os tipos do Supabase são demasiado fundos para o TypeScript comparar
+  return (q as unknown as FeedQueryLike)
+    .eq("status", "open")
+    .or(`deadline.is.null,deadline.gte.${now.toISOString()}`) as unknown as Q;
+}
+
+export function buildFeedQuery<Q extends FeedQueryLike>(q: Q, f: Filters, now: Date = new Date()): Q {
+  let cur: FeedQueryLike = onlyOpen(q, now);
   const events = f.tab === "eventos";
   cur = cur.in("kind", events ? EVENT_KINDS : JOB_KINDS);
 

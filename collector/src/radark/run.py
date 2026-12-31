@@ -8,22 +8,31 @@ from pathlib import Path
 import httpx
 from dotenv import load_dotenv
 
+from radark.classify import is_open_application
 from radark.http import make_client
 from radark.sources.arbeitnow import ArbeitnowSource
-from radark.sources.ats import GreenhouseSource, LeverSource, load_companies
+from radark.sources.ats import (
+    AshbySource,
+    GreenhouseSource,
+    LeverSource,
+    PersonioSource,
+    load_companies,
+)
 from radark.sources.base import Source
-from radark.sources.devpost import DevpostSource
-from radark.sources.remotive import RemotiveSource
+from radark.sources.curated import CuratedSource
 from radark.store import JsonStore, Store, SupabaseStore, dedupe
 
 log = logging.getLogger("radark")
 
 COLLECTOR_DIR = Path(__file__).resolve().parents[2]
 DEFAULT_COMPANIES = COLLECTOR_DIR / "config" / "companies.toml"
+DEFAULT_PROGRAMS = COLLECTOR_DIR / "config" / "programs.toml"
 DEFAULT_OUT = COLLECTOR_DIR / "out" / "opportunities.json"
 # Direct sources first so dedupe keeps the original over aggregator copies.
-SOURCE_ORDER = ["devpost", "greenhouse", "lever", "arbeitnow", "remotive"]
+SOURCE_ORDER = ["curated", "greenhouse", "lever", "ashby", "personio", "arbeitnow"]
 STALE_AFTER = timedelta(days=3)
+# Switched off for terms/robots reasons (docs/fontes.md): close what they left behind.
+RETIRED_SOURCES = ["devpost", "remotive"]
 
 
 @dataclass
@@ -37,11 +46,12 @@ class RunReport:
 def build_sources(names: list[str], companies_path: Path) -> list[Source]:
     companies = load_companies(companies_path)
     factories = {
-        "devpost": lambda: DevpostSource(),
+        "curated": lambda: CuratedSource(DEFAULT_PROGRAMS),
         "greenhouse": lambda: GreenhouseSource([c for c in companies if c.ats == "greenhouse"]),
         "lever": lambda: LeverSource([c for c in companies if c.ats == "lever"]),
+        "ashby": lambda: AshbySource([c for c in companies if c.ats == "ashby"]),
+        "personio": lambda: PersonioSource([c for c in companies if c.ats == "personio"]),
         "arbeitnow": lambda: ArbeitnowSource(),
-        "remotive": lambda: RemotiveSource(),
     }
     return [factories[n]() for n in SOURCE_ORDER if n in names]
 
@@ -51,7 +61,7 @@ def run(sources: list[Source], store: Store, now: datetime, client: httpx.Client
     items = []
     for source in sources:
         try:
-            fetched = source.fetch(client)
+            fetched = [o for o in source.fetch(client) if not is_open_application(o.title)]
         except Exception as e:  # isolate every failure: one bad source must not stop the run
             report.failed[source.name] = f"{type(e).__name__}: {e}"
             log.error("%s: FAILED (%s)", source.name, report.failed[source.name])
@@ -62,6 +72,7 @@ def run(sources: list[Source], store: Store, now: datetime, client: httpx.Client
     report.saved = store.upsert(dedupe(items), now)
     # Only sources that succeeded may close their stale rows.
     report.closed = store.close_stale(list(report.per_source), now - STALE_AFTER)
+    report.closed += store.close_stale(RETIRED_SOURCES, now)
     report.closed += store.close_expired(now)
     log.info(
         "saved=%d closed=%d failed=%s", report.saved, report.closed, sorted(report.failed) or "none"

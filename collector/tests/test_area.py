@@ -1,3 +1,5 @@
+import pytest
+
 from radark.area import AREAS, classify_areas
 from radark.models import Opportunity
 
@@ -114,3 +116,17 @@ def test_biotech_lab_postings():
                   "Molecular Biology Intern", "Bioinformatics Intern", "Biologie Praktikum"]:
         assert "ciencias_vida" in classify_areas(title, ["biotecnologia"]), title
     assert "ciencias_vida" in classify_areas("Chemistry Lab Intern", [])
+
+
+@pytest.mark.parametrize("slug", AREAS)
+def test_every_area_slug_works_as_company_hint(slug):
+    assert classify_areas("Trainee", [slug]) == [slug]
+
+
+def test_legacy_biotech_hint_maps_to_life_sciences():
+    assert classify_areas("Intern", ["biotecnologia"]) == ["ciencias_vida"]
+
+
+def test_capitalised_department_is_evidence_not_company_hint():
+    assert classify_areas("Intern", ["tecnologia", "Design"]) == ["design"]
+    assert classify_areas("Intern", ["tecnologia", "Marketing"]) == ["marketing"]

@@ -1,6 +1,12 @@
 import pytest
 
-from radark.classify import classify_level, detect_mode, guess_country, is_europe_or_worldwide
+from radark.classify import (
+    classify_level,
+    detect_mode,
+    guess_country,
+    is_europe_or_worldwide,
+    is_open_application,
+)
 from radark.models import Level, Mode
 
 
@@ -112,3 +118,93 @@ def test_us_state_codes_that_are_also_iso_codes():
     assert is_europe_or_worldwide("Billings, MT") is False
     assert is_europe_or_worldwide("Baltimore, MD") is False
     assert is_europe_or_worldwide("Berlin, DE") is True
+
+
+@pytest.mark.parametrize("loc,ok", [
+    ("Anywhere in Canada", False), ("Anywhere in USA", False), ("Anywhere in the US", False),
+    ("Anywhere in Japan", False), ("Anywhere in Abidjan", False), ("Remote (US)", False),
+    ("Remote - Canada", False), ("Remote - Japan", False), ("Remote, Saudi Arabia", False),
+    ("Worldwide - USA only", False),
+    ("Anywhere", True), ("Anywhere in the world", True), ("Anywhere in Europe", True),
+    ("Anywhere in the European Union", True), ("Anywhere in France", True), ("Anywhere in Belgium", True),
+    ("Remote EU", True), ("Remote - Germany", True), ("London / Singapore", True),
+])
+def test_qualified_remote_and_anywhere(loc, ok):
+    assert is_europe_or_worldwide(loc) is ok
+
+
+@pytest.mark.parametrize("title", [
+    "Initiativbewerbung (m/w/d)",
+    "INITIATIVBEWERBUNGEN",
+    "Initiativbewerbungen Legal",
+    "Initiativ-Bewerbung Praktikum",
+    "INITIATIV - ALLE",
+    "Initiativ  (m/w/d) ",
+    "Initiative Bewerbung als Werkstudent",
+    "Ergreife die In\u00ad\u00adi\u00adti\u00ada\u00adti\u00adve.",
+    "Ergreife die Initia\u200btive",
+    "Unsolicited application (d/f/m)",
+    "Unsolicited\u00a0Applications",
+    "Open application",
+    "Open Application \u2013 QuantWare",
+    "Spontaneous Application",
+    "Speculative Application \u2013 Create your own dream job! (m/f/d)",
+    "General Application - Internships",
+    "Candidature spontan\u00e9e - Stage",
+    "Candidature Spontane\u0301e",
+    "Candidatura Espont\u00e1nea",
+    "Candidatura spontanea (stage)",
+    "Open sollicitatie",
+    "Lawhive Talent Pool",
+    "Join our Talent Community!",
+    "Internship Talent-Pool 2027",
+])
+def test_open_applications_are_recognised(title):
+    assert is_open_application(title)
+
+
+@pytest.mark.parametrize("title", [
+    "Software Engineering Intern",
+    "Sustainability Initiative Intern",
+    "Talent Acquisition Internship (m/w/d)",
+    "Talent Community Coordinator Intern",
+    "General Application Engineer",
+    "Open Source Application Developer Intern",
+    "Trainee Applications Engineer",
+    "Werkstudent Bewerbermanagement",
+])
+def test_real_openings_are_not_open_applications(title):
+    assert not is_open_application(title)
+
+
+@pytest.mark.parametrize(
+    "title, expected",
+    [
+        ("Head of Tax & Accounting (f/m/d)", Level.senior),
+        ("Senior Data Analyst", Level.senior),
+        ("Working Student Lead Generation", Level.internship),
+        ("Intern to the Director", Level.internship),
+        ("Data Team", Level.internship),
+    ],
+)
+def test_senior_title_beats_structured_intern_type(title, expected):
+    assert classify_level(title, job_types=["Intern", "internship"]) == expected
+
+
+@pytest.mark.parametrize(
+    "loc", ["Wilmington, DE", "Wilmington, DE, United States", "Newark, DE", "Austin, DE, USA"]
+)
+def test_delaware_is_not_germany(loc):
+    assert guess_country(loc) is None
+    assert not is_europe_or_worldwide(loc)
+
+
+@pytest.mark.parametrize("loc", ["Freiburg, DE", "Berlin, DE", "Wilmington, DE / Berlin, DE"])
+def test_german_iso_code_still_counts(loc):
+    assert guess_country(loc) == "DE"
+    assert is_europe_or_worldwide(loc)
+
+
+def test_ukraine_is_europe():
+    assert guess_country("Kyiv, Ukraine") == "UA"
+    assert is_europe_or_worldwide("Kyiv, Ukraine")

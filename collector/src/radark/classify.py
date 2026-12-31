@@ -38,11 +38,14 @@ def _has_intern(s: str) -> bool:
 
 def classify_level(title: str, text: str = "", job_types: list[str] | None = None) -> Level:
     types = _norm(" | ".join(job_types or []))
-    if _has_intern(title) or _JOB_TYPE_INTERN.search(types):
+    if _has_intern(title):
         return Level.internship
     t = _norm(title)
+    # a senior title beats the structured type: some boards tag "Head of ..." as Intern
     if _SENIOR.search(t):
         return Level.senior
+    if _JOB_TYPE_INTERN.search(types):
+        return Level.internship
     if _INTERN_TEXT.search(_norm(text[:500])):
         return Level.internship
     if _ENTRY.search(t) or _ENTRY.search(types):
@@ -112,11 +115,13 @@ EUROPE_COUNTRIES: dict[str, str] = _countries({
     "ES": ["Spain", "Espana"],
     "SE": ["Sweden", "Sverige"],
     "CH": ["Switzerland", "Schweiz", "Suisse", "Svizzera"],
+    "UA": ["Ukraine"],
     "GB": ["United Kingdom", "UK", "Great Britain", "England", "Scotland", "Wales", "Northern Ireland"],
 })
 
 _CITIES: dict[str, str] = _countries({
-    "DE": ["Berlin", "Munchen", "Munich", "Muenchen", "Hamburg"],
+    "DE": ["Berlin", "Munchen", "Munich", "Muenchen", "Hamburg", "Frankfurt", "Cologne", "Koln", "Koeln",
+           "Stuttgart", "Dusseldorf", "Duesseldorf"],
     "FR": ["Paris", "Lyon"],
     "NL": ["Amsterdam", "Rotterdam", "Holland"],
     "PT": ["Lisboa", "Lisbon", "Porto"],
@@ -144,8 +149,21 @@ def _alt(keys) -> str:
 
 _PLACE_RE = re.compile(r"\b(" + _alt(_PLACES) + r")\b")
 _COUNTRY_RE = re.compile(r"\b(" + _alt(EUROPE_COUNTRIES) + r")\b")
-_STRONG_RE = re.compile(r"\b(?:worldwide|anywhere|global|europe|emea|eu|cet|cest)\b")
-_REMOTE_RE = re.compile(r"\b(?:remote|online)\b")
+# naming a European region always counts
+_STRONG_RE = re.compile(
+    r"\b(?:europe|european|emea|eu|eea|cet|cest|nordics|scandinavia|dach|benelux|baltics|balkans)\b"
+)
+# these count only when no non-European place qualifies them
+_REMOTE_RE = re.compile(r"\b(?:remote|online|worldwide|anywhere|global)\b")
+# "anywhere in <X>" is limited to X, so X has to qualify by itself
+_ANYWHERE_IN_RE = re.compile(r"\banywhere in (?!(?:the )?world\b)(?:the )?")
+# kept apart from _NON_EUROPE_RE so city lists such as "London / Singapore" still count
+_ELSEWHERE_RE = re.compile(
+    r"\b(?:japan|china|hong kong|taiwan|korea|singapore|malaysia|indonesia|philippines|thailand|vietnam|"
+    r"pakistan|bangladesh|sri lanka|new zealand|mexico|argentina|chile|colombia|peru|uruguay|costa rica|"
+    r"israel|saudi arabia|united arab emirates|uae|qatar|middle east|mena|africa|egypt|morocco|tunisia|"
+    r"nigeria|kenya|ghana|senegal|ivory coast)\b"
+)
 # US state codes only count when uppercase after a comma (", NY") and are not also a European ISO code
 _EU_ISO = set(
     "ad at ba be bg by ch cy cz de dk ee es fi fr gb ie is it li lt lu lv mk nl no pl pt "
@@ -159,6 +177,12 @@ _US_STATES = [
 ]
 _STATE_RE = re.compile(r",\s*(?:" + "|".join(c.upper() for c in _US_STATES) + r")\b")
 _ISO_RE = re.compile(r",\s*(" + "|".join(c.upper() for c in sorted(_EU_ISO)) + r")\b")
+# DE is both Germany and Delaware: a Delaware town, or a US country after it, means the state
+_DELAWARE_RE = re.compile(
+    r"\b(?:wilmington|dover|newark|middletown)\s*,\s*de\b"
+    r"|,\s*de\b(?=\s*,\s*(?:usa|us|united states)\b)",
+    re.IGNORECASE,
+)
 # lookalikes that contain European country words ("england", "wales")
 _LOOKALIKE_RE = re.compile(r"\b(?:new england|new south wales|rhode island|long island)\b")
 _NON_EUROPE_RE = re.compile(
@@ -169,14 +193,14 @@ _NON_EUROPE_RE = re.compile(
 
 def _split(location: str | None) -> tuple[str, bool]:
     """Normalized location without lookalikes, and whether a non-European marker is present."""
-    loc = _norm(location)
-    flagged = bool(_LOOKALIKE_RE.search(loc))
+    loc, delaware = _DELAWARE_RE.subn(" ", _norm(location))
+    flagged = delaware > 0 or bool(_LOOKALIKE_RE.search(loc))
     loc = _LOOKALIKE_RE.sub(" ", loc)
     return loc, flagged or bool(_NON_EUROPE_RE.search(loc)) or bool(_STATE_RE.search(location or ""))
 
 
 def _iso(location: str | None) -> str | None:
-    m = _ISO_RE.search(location or "")
+    m = _ISO_RE.search(_DELAWARE_RE.sub(" ", location or ""))
     if not m:
         return None
     code = m.group(1)
@@ -194,9 +218,28 @@ def is_europe_or_worldwide(location: str | None) -> bool:
     if not _norm(location).strip():
         return True
     loc, non_eu = _split(location)
+    loc = _ANYWHERE_IN_RE.sub("", loc)
     # region words and European country names win, so lists like "USA, UK, Canada" count
     if _STRONG_RE.search(loc) or _COUNTRY_RE.search(loc) or _iso(location):
         return True
     if non_eu:
         return False
-    return bool(_REMOTE_RE.search(loc) or _PLACE_RE.search(loc))
+    if _PLACE_RE.search(loc):
+        return True
+    return bool(_REMOTE_RE.search(loc)) and not _ELSEWHERE_RE.search(loc)
+
+
+# Invitations to send a CV without a vacancy behind them.
+_OPEN_APPLICATION = re.compile(
+    r"\binitiativ\b|\binitiativbewerbung|\binitiative bewerbung|\bergreife die initiative\b"
+    r"|\b(?:unsolicited|spontaneous|speculative|open) applications?\b"
+    r"|\bgeneral applications?\b(?! (?:engineer|developer))"
+    r"|\bcandidature spontanée\b|\bcandidatura (?:spontanea|espontánea|espontânea)\b|\bopen sollicitatie\b"
+    r"|\btalent[ -]?(?:pool|community)\b(?! (?:manager|coordinator|specialist|associate|lead)\b)"
+)
+_INVISIBLE = re.compile("[\u00ad\u200b-\u200f\u2060\ufeff]")  # soft hyphen and zero-width characters
+
+
+def is_open_application(title: str) -> bool:
+    text = unicodedata.normalize("NFC", _INVISIBLE.sub("", title or ""))
+    return bool(_OPEN_APPLICATION.search(" ".join(text.casefold().split())))

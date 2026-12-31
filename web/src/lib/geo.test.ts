@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { CITY_COORDS, COUNTRY_COORDS, COUNTRY_NAMES_PT, toMarkers } from "./geo";
 
 describe("geo tables", () => {
-  it("has enough cities and 40 countries (+ UK alias) with names", () => {
+  it("has enough cities and 41 countries (+ UK alias) with names", () => {
     expect(Object.keys(CITY_COORDS).length).toBeGreaterThanOrEqual(80);
-    expect(Object.keys(COUNTRY_COORDS)).toHaveLength(41);
+    expect(Object.keys(COUNTRY_COORDS)).toHaveLength(42);
     expect(Object.keys(COUNTRY_NAMES_PT).sort()).toEqual(Object.keys(COUNTRY_COORDS).sort());
   });
   it("Portuguese names", () => {
